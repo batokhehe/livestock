@@ -1,22 +1,12 @@
 📱 Release Notes
 🔧 Perbaikan & Peningkatan
 
-Module Penerimaan (Receiving)
-- Validasi kuantitas barang diterima agar sesuai dengan sisa atau kuantitas pesanan pembelian
-- Pengisian otomatis (auto-fill) nilai kuantitas diterima berdasarkan pesanan pembelian
-- Peningkatan penanganan dan parsing angka desimal pada kuantitas penerimaan barang
-
-Module Pembelian (Purchase Order)
-- Penambahan label dan badge status pembayaran (Lunas / Belum Lunas) pada kartu daftar pesanan pembelian
-- Penyesuaian label input dan pesan validasi menjadi "Harga Beli Satuan" pada formulir item pakan
-
 Module Monitoring
-- Navigasi tombol "Tambah Monitoring" langsung diarahkan ke formulir penambahan sesuai filter aktif (Pakan, Obat, Kesehatan, atau Bobot)
-- Pemilihan karyawan kini terhubung langsung dengan lokasi peternakan yang dipilih serta reset otomatis saat lokasi diubah
-- Peningkatan kompatibilitas parsing data JSON pada daftar item monitoring
+- Dukungan chip filter (Pakan, Kesehatan, Bobot, Pengobatan) yang kini dapat digeser secara horizontal (scrollable)
+- Standardisasi status saat submit dan pembaruan data monitoring kesehatan menjadi 'confirmed'
+- Dukungan input angka desimal (termasuk pemisah koma dan titik) serta kalkulasi harga otomatis pada pakan dan obat
+- Optimalisasi format tampilan kuantitas dan stok agar bilangan bulat ditampilkan rapi tanpa desimal .0
 
-Module Pemindahan (Transfer)
-- Navigasi tombol "Tambah Pemindahan" langsung diarahkan ke formulir penambahan sesuai filter aktif (Pakan atau Hewan)
-
-Module Profil Hewan (Animal Profile)
-- Penambahan filter ketersediaan, lokasi peternakan, dan area peternakan pada daftar kelas dan profil hewan
+Module Penjualan (Sales Order)
+- Penentuan harga otomatis berbasis kelas hewan (class-based pricing) saat memilih hewan
+- Peningkatan alur penambahan dan pengeditan profil hewan pada rincian pesanan penjualan
