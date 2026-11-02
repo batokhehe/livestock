@@ -9,22 +9,32 @@ import '../theme/AppTypography.dart';
 
 class FilterChips extends ConsumerWidget {
   final List<FilterChipItem> items;
+  final EdgeInsetsGeometry? padding;
 
-  const FilterChips({super.key, required this.items});
+  const FilterChips({
+    super.key,
+    required this.items,
+    this.padding,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(itemFilterProvider);
 
-    return Row(
-      children: items.map((item) {
-        return _chip(
-          label: item.label,
-          value: item.value,
-          selected: selected,
-          ref: ref,
-        );
-      }).toList(),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      padding: padding ?? const EdgeInsets.only(left: 16, right: 8),
+      child: Row(
+        children: items.map((item) {
+          return _chip(
+            label: item.label,
+            value: item.value,
+            selected: selected,
+            ref: ref,
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -39,7 +49,7 @@ class FilterChips extends ConsumerWidget {
     return GestureDetector(
       onTap: () => ref.read(itemFilterProvider.notifier).state = value,
       child: Container(
-        margin: const EdgeInsets.only(left: 8),
+        margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isActive ? AppColors.primaryShade : AppColors.white,
