@@ -268,6 +268,8 @@ class MonitoringApi {
       'farm_area_id': farmAreaId,
       'page': page,
       'per_page': perPage,
+      'sort_by': 'id',
+      'sort_dir': 'desc',
       if (search != null && search.isNotEmpty) 'search': search,
     };
 

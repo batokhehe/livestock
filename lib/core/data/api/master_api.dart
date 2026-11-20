@@ -159,11 +159,20 @@ class MasterApi {
     int page = 1,
     int perPage = 10,
     String? search,
+    String? feedType,
+    String? sortBy,
+    String? sortDir,
   }) async {
     final res = await dio.get(
       '/master/feed-medicine',
-      queryParameters: {'page': page, 'per_page': perPage, 'search': search}
-        ..removeWhere((k, v) => v == null),
+      queryParameters: {
+        'page': page,
+        'per_page': perPage,
+        'search': search,
+        'feed_type': feedType,
+        'sort_by': sortBy,
+        'sort_dir': sortDir,
+      }..removeWhere((k, v) => v == null),
     );
 
     if (res.statusCode != 200) {

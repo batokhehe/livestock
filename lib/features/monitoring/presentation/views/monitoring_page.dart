@@ -16,6 +16,7 @@ import 'package:livestock/features/monitoring/presentation/widgets/feed_monitori
 import 'package:livestock/features/monitoring/presentation/widgets/health_monitoring_card.dart';
 import 'package:livestock/features/monitoring/data/animal_health_check_model.dart';
 import 'package:livestock/features/monitoring/presentation/widgets/animal_health_check_card.dart';
+import 'package:livestock/features/monitoring/presentation/widgets/paginated_list_footer.dart';
 
 import '../../../../core/constant/enum.dart';
 import '../../../../core/data/model/filter_chip_item_model.dart';
@@ -214,11 +215,13 @@ class _WeightMonitoringList extends ConsumerWidget {
                 return _DateGroup(dateLabel: entry.key, items: entry.value);
               }),
               // Load more indicator
-              if ((response.total ?? 0) > list.length)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+              PaginatedListFooter(
+                hasMore: response.canLoadMore,
+                loadMoreError: response.loadMoreError,
+                scrollController: scrollCtrl,
+                onLoadMore: () =>
+                    ref.read(weightMonitoringListProvider.notifier).loadMore(),
+              ),
             ],
           ),
         );
@@ -316,11 +319,13 @@ class _FeedMonitoringList extends ConsumerWidget {
               ...grouped.entries.map((entry) {
                 return _FeedDateGroup(dateLabel: entry.key, items: entry.value);
               }),
-              if ((response.total ?? 0) > list.length)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+              PaginatedListFooter(
+                hasMore: response.canLoadMore,
+                loadMoreError: response.loadMoreError,
+                scrollController: scrollCtrl,
+                onLoadMore: () =>
+                    ref.read(feedMonitoringListProvider.notifier).loadMore(),
+              ),
             ],
           ),
         );
@@ -421,11 +426,13 @@ class _HealthMonitoringList extends ConsumerWidget {
                   items: entry.value,
                 );
               }),
-              if ((response.total ?? 0) > list.length)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+              PaginatedListFooter(
+                hasMore: response.canLoadMore,
+                loadMoreError: response.loadMoreError,
+                scrollController: scrollCtrl,
+                onLoadMore: () =>
+                    ref.read(healthMonitoringListProvider.notifier).loadMore(),
+              ),
             ],
           ),
         );
@@ -526,11 +533,13 @@ class _AnimalHealthCheckList extends ConsumerWidget {
                   items: entry.value,
                 );
               }),
-              if ((response.total ?? 0) > list.length)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+              PaginatedListFooter(
+                hasMore: response.canLoadMore,
+                loadMoreError: response.loadMoreError,
+                scrollController: scrollCtrl,
+                onLoadMore: () =>
+                    ref.read(animalHealthCheckListProvider.notifier).loadMore(),
+              ),
             ],
           ),
         );

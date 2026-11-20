@@ -80,7 +80,7 @@ class PurchaseOrderRequest {
     if (purchaseItemType == 'feed') {
       return {
         ...base,
-        "feed_type": "feed",
+        "feed_type": feedType == 'obat' ? 'medicine' : 'feed',
       }..removeWhere((key, value) => value == null);
     }
 
@@ -111,13 +111,15 @@ class PurchaseOrderRequest {
     double? additionalCost,
     String? notes,
     List<PurchaseOrderItemRequest>? items,
+    bool clearSupplier = false,
   }) {
     return PurchaseOrderRequest(
       purchDate: purchDate ?? this.purchDate,
       purchaseItemType: purchaseItemType ?? this.purchaseItemType,
       animalGroup: animalGroup ?? this.animalGroup,
-      supplier: supplier ?? this.supplier,
-      supplierAddress: supplierAddress ?? this.supplierAddress,
+      supplier: clearSupplier ? null : (supplier ?? this.supplier),
+      supplierAddress:
+          clearSupplier ? null : (supplierAddress ?? this.supplierAddress),
       farmLocation: farmLocation ?? this.farmLocation,
       state: state ?? this.state,
       city: city ?? this.city,

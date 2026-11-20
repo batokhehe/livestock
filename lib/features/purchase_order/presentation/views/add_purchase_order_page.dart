@@ -19,6 +19,7 @@ import '../../../../core/widgets/select_field.dart';
 import '../../../../core/widgets/step_info_card.dart';
 import '../../data/model/purchase_order_request_model.dart';
 import '../../purchase_order_provider.dart';
+import '../widgets/feed_type_picker_sheet.dart';
 
 class AddPurchaseOrderPage extends ConsumerStatefulWidget {
   final String? type;
@@ -165,18 +166,54 @@ class _PurchaseOrderInfoSection extends ConsumerWidget {
           ),
           SizedBox(height: 12),
         ],
+        if (form.purchaseItemType == 'feed') ...[
+          SelectField(
+            label: "Tipe Pembelian",
+            hint: form.feedType == 'obat'
+                ? "Obat"
+                : (form.feedType == 'pakan'
+                    ? "Pakan"
+                    : "Pilih Tipe (Pakan / Obat)"),
+            icon: AppImages.icProduct,
+            isMandatoryField: true,
+            onTap: () async {
+              final selected = await FeedTypePickerSheet.show(
+                context,
+                selectedType: form.feedType,
+              );
+              if (selected != null) {
+                ref
+                    .read(purchaseOrderFormProvider.notifier)
+                    .setFeedType(selected);
+              }
+            },
+          ),
+          SizedBox(height: 12),
+        ],
         SelectField(
           label: "Pemasok",
           hint: form.supplier?.name ?? "Pilih Pemasok",
           icon: AppImages.icUserTag,
           isMandatoryField: true,
           onTap: () async {
+            if (form.purchaseItemType == 'feed' &&
+                (form.feedType == null || form.feedType!.isEmpty)) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Pilih tipe (Pakan / Obat) terlebih dahulu'),
+                ),
+              );
+              return;
+            }
             final supplier = await showModalBottomSheet(
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
-              builder: (_) =>
-                  SupplierPaginatedBottomSheet(type: form.purchaseItemType),
+              builder: (_) => SupplierPaginatedBottomSheet(
+                type: form.purchaseItemType == 'feed'
+                    ? form.feedType
+                    : form.purchaseItemType,
+              ),
             );
             if (supplier != null) {
               ref

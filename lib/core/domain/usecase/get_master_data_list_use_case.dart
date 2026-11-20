@@ -123,11 +123,17 @@ class GetMasterDataListUseCase {
     int page = 1,
     int perPage = 10,
     String? search,
+    String? feedType,
+    String? sortBy,
+    String? sortDir,
   }) {
     return repository.getFeedMedicinesPaginated(
       page: page,
       perPage: perPage,
       search: search,
+      feedType: feedType,
+      sortBy: sortBy,
+      sortDir: sortDir,
     );
   }
 

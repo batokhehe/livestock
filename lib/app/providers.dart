@@ -191,11 +191,10 @@ final feedMedicineListProvider = FutureProvider.autoDispose<List<FeedMedicine>>(
     return ref.read(getMasterDataListUseCaseProvider).callFeedMedicines();
   },
 );
-final paginatedFeedMedicineProvider =
-    AsyncNotifierProvider.autoDispose<
-      FeedMedicineNotifier,
-      BaseResponse<FeedMedicine>
-    >(FeedMedicineNotifier.new);
+final paginatedFeedMedicineProvider = AsyncNotifierProvider.autoDispose
+    .family<FeedMedicineNotifier, BaseResponse<FeedMedicine>, String?>(
+      FeedMedicineNotifier.new,
+    );
 final selectedFeedMedicineProvider = StateProvider<FeedMedicine?>(
   (ref) => null,
 );

@@ -128,11 +128,17 @@ class MasterRepository {
     int page = 1,
     int perPage = 10,
     String? search,
+    String? feedType,
+    String? sortBy,
+    String? sortDir,
   }) async {
     return await api.getFeedMedicines(
       page: page,
       perPage: perPage,
       search: search,
+      feedType: feedType,
+      sortBy: sortBy,
+      sortDir: sortDir,
     );
   }
 

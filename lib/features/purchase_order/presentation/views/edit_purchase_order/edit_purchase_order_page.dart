@@ -49,8 +49,21 @@ class _EditPurchaseOrderPageState extends ConsumerState<EditPurchaseOrderPage> {
         type = 'equipment';
       }
 
+      String? initialFeedType;
+      if (type == 'feed') {
+        final rawType =
+            (widget.data.feedType ?? widget.data.supplier?.tipePemasok ?? '')
+                .toLowerCase();
+        if (rawType.contains('obat') || rawType.contains('med')) {
+          initialFeedType = 'obat';
+        } else {
+          initialFeedType = 'pakan';
+        }
+      }
+
       notifier.state = PurchaseOrderRequest(
         purchaseItemType: type,
+        feedType: initialFeedType,
         purchDate: widget.data.purchDate,
         animalGroup: widget.data.animalGroup,
         supplier: widget.data.supplier,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
+import '../../features/monitoring/presentation/widgets/paginated_list_footer.dart';
 import '../../features/product/presentation/views/add_feed_medicine_page.dart';
 import '../data/model/feed_medicine_model.dart';
 import '../theme/AppColors.dart';
@@ -11,12 +12,16 @@ class FeedMedicineBottomSheet extends ConsumerStatefulWidget {
   final int? initialSelectedId;
   final String title;
   final String description;
+  final String? feedType;
+  final String? unsupportedMessage;
 
   const FeedMedicineBottomSheet({
     super.key,
     this.initialSelectedId,
     this.title = "Pilih Pakan/Obat",
     this.description = "Silakan pilih salah satu pakan atau obat.",
+    this.feedType,
+    this.unsupportedMessage,
   });
 
   @override
@@ -35,9 +40,12 @@ class _FeedMedicineBottomSheetState
     super.initState();
     _currentSelectedId = widget.initialSelectedId;
     _scrollController.addListener(() {
+      if (widget.unsupportedMessage != null) return;
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 200) {
-        ref.read(paginatedFeedMedicineProvider.notifier).loadMore();
+        ref
+            .read(paginatedFeedMedicineProvider(widget.feedType).notifier)
+            .loadMore();
       }
     });
   }
@@ -50,9 +58,11 @@ class _FeedMedicineBottomSheetState
   }
 
   void _navigateToAddFeedMedicine() async {
-    final String? defaultType = widget.title.toLowerCase().contains('obat')
-        ? 'obat'
-        : (widget.title.toLowerCase().contains('pakan') ? 'pakan' : null);
+    final String? defaultType =
+        widget.feedType ??
+        (widget.title.toLowerCase().contains('obat')
+            ? 'obat'
+            : (widget.title.toLowerCase().contains('pakan') ? 'pakan' : null));
 
     final newFeedMedicine = await Navigator.push<FeedMedicine>(
       context,
@@ -73,7 +83,59 @@ class _FeedMedicineBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final asyncData = ref.watch(paginatedFeedMedicineProvider);
+    if (widget.unsupportedMessage != null) {
+      return Container(
+        height: MediaQuery.of(context).size.height * 0.8,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(widget.title, style: AppTypography.largeBoldBlack),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(widget.description, style: AppTypography.smallNormalGrey),
+            Expanded(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.medication_outlined,
+                      size: 48,
+                      color: AppColors.grey,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      widget.unsupportedMessage!,
+                      style: AppTypography.smallNormalGrey,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      );
+    }
+
+    final asyncData = ref.watch(paginatedFeedMedicineProvider(widget.feedType));
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.8,
@@ -154,8 +216,8 @@ class _FeedMedicineBottomSheetState
             child: asyncData.when(
               data: (res) {
                 final items = res.data;
-                final total = res.total ?? 0;
-                final hasMore = items.length < total;
+                final hasMore = res.canLoadMore;
+                final showFooter = hasMore || res.loadMoreError != null;
 
                 if (items.isEmpty) {
                   return Center(
@@ -202,12 +264,20 @@ class _FeedMedicineBottomSheetState
 
                 return ListView.builder(
                   controller: _scrollController,
-                  itemCount: items.length + (hasMore ? 1 : 0),
+                  itemCount: items.length + (showFooter ? 1 : 0),
                   itemBuilder: (context, index) {
                     if (index == items.length) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20),
-                        child: Center(child: CircularProgressIndicator()),
+                      return PaginatedListFooter(
+                        hasMore: hasMore,
+                        loadMoreError: res.loadMoreError,
+                        scrollController: _scrollController,
+                        onLoadMore: () => ref
+                            .read(
+                              paginatedFeedMedicineProvider(
+                                widget.feedType,
+                              ).notifier,
+                            )
+                            .loadMore(),
                       );
                     }
 

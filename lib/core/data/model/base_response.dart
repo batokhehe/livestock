@@ -4,6 +4,8 @@ class BaseResponse<T> {
   final int? totalRows;
   final int? total;
   final List<T> data;
+  final bool? hasMore;
+  final String? loadMoreError;
 
   BaseResponse({
     required this.status,
@@ -11,7 +13,46 @@ class BaseResponse<T> {
     required this.data,
     this.totalRows,
     this.total,
+    this.hasMore,
+    this.loadMoreError,
   });
+
+  bool get canLoadMore =>
+      hasMore ?? ((totalRows ?? total ?? 0) > data.length);
+
+  static bool computeHasMore<T>({
+    required List<T> accumulated,
+    required List<T> latestPage,
+    required int? total,
+    required int perPage,
+  }) {
+    if (latestPage.isEmpty) return false;
+    if (latestPage.length < perPage) return false;
+    if (total != null && total > 0 && accumulated.length >= total) return false;
+    return true;
+  }
+
+  BaseResponse<T> copyWith({
+    int? status,
+    String? message,
+    int? totalRows,
+    int? total,
+    List<T>? data,
+    bool? hasMore,
+    String? loadMoreError,
+    bool clearLoadMoreError = false,
+  }) {
+    return BaseResponse<T>(
+      status: status ?? this.status,
+      message: message ?? this.message,
+      totalRows: totalRows ?? this.totalRows,
+      total: total ?? this.total,
+      data: data ?? this.data,
+      hasMore: hasMore ?? this.hasMore,
+      loadMoreError:
+          clearLoadMoreError ? null : (loadMoreError ?? this.loadMoreError),
+    );
+  }
 
   factory BaseResponse.fromJson(
     Map<String, dynamic> json,

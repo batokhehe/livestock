@@ -151,8 +151,27 @@ class PurchaseOrderFormNotifier extends StateNotifier<PurchaseOrderRequest> {
     state = state.copyWith(purchaseItemType: value);
   }
 
+  void setFeedType(String value) {
+    if (state.feedType == value) return;
+    state = state.copyWith(
+      feedType: value,
+      clearSupplier: true,
+      items: [],
+    );
+  }
+
   void setSupplier(Supplier value) {
-    state = state.copyWith(supplier: value, supplierAddress: value.address);
+    final prevType = state.supplier?.tipePemasok.trim().toLowerCase();
+    final nextType = value.tipePemasok.trim().toLowerCase();
+    final shouldClearItems =
+        prevType != null &&
+        prevType != nextType &&
+        (state.items?.isNotEmpty ?? false);
+    state = state.copyWith(
+      supplier: value,
+      supplierAddress: value.address,
+      items: shouldClearItems ? [] : state.items,
+    );
   }
 
   void setSupplierAddress(String value) {
@@ -235,6 +254,10 @@ extension PurchaseOrderValidation on PurchaseOrderRequest {
 
     if (purchaseItemType == 'animal') {
       return isBasicFilled && animalGroup != null && farmLocation != null;
+    }
+
+    if (purchaseItemType == 'feed') {
+      return isBasicFilled && feedType != null && feedType!.isNotEmpty;
     }
 
     return isBasicFilled;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livestock/core/widgets/status_chips.dart';
 import 'package:livestock/features/monitoring/monitoring_provider.dart';
+import 'package:livestock/features/monitoring/presentation/widgets/paginated_list_footer.dart';
 
 import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppTypography.dart';
@@ -73,8 +74,8 @@ class _MonitoringFeedPaginatedBottomSheetState
             child: asyncData.when(
               data: (res) {
                 final items = res.data;
-                final total = res.totalRows ?? res.total ?? 0;
-                final hasMore = items.length < total;
+                final hasMore = res.canLoadMore;
+                final showFooter = hasMore || res.loadMoreError != null;
 
                 if (items.isEmpty) {
                   return const Center(
@@ -87,12 +88,16 @@ class _MonitoringFeedPaginatedBottomSheetState
 
                 return ListView.builder(
                   controller: _scrollController,
-                  itemCount: items.length + (hasMore ? 1 : 0),
+                  itemCount: items.length + (showFooter ? 1 : 0),
                   itemBuilder: (context, index) {
                     if (index == items.length) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20),
-                        child: Center(child: CircularProgressIndicator()),
+                      return PaginatedListFooter(
+                        hasMore: hasMore,
+                        loadMoreError: res.loadMoreError,
+                        scrollController: _scrollController,
+                        onLoadMore: () => ref
+                            .read(paginatedMonitoringFeedStockProvider.notifier)
+                            .loadMore(),
                       );
                     }
 
