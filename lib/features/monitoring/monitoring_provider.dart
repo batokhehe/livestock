@@ -81,7 +81,6 @@ final monitoringApiProvider = Provider((ref) {
   return MonitoringApi(dio);
 });
 
-
 final medicineMonitoringDetailProvider = FutureProvider.autoDispose
     .family<MedicineMonitoring, int>((ref, id) async {
       final api = ref.read(monitoringApiProvider);
@@ -123,11 +122,8 @@ final healthCheckAnimalSearchProvider = StateProvider.autoDispose<String>(
   (ref) => '',
 );
 
-Future<({
-  int page,
-  bool hasMore,
-  BaseResponse<T> data,
-})> executePaginatedLoadMore<T>({
+Future<({int page, bool hasMore, BaseResponse<T> data})>
+executePaginatedLoadMore<T>({
   required BaseResponse<T> current,
   required int nextPage,
   required int perPage,
@@ -137,7 +133,10 @@ Future<({
     final newData = await fetchPage(nextPage);
     final combined = [...current.data, ...newData.data];
     final total =
-        newData.totalRows ?? newData.total ?? current.totalRows ?? current.total;
+        newData.totalRows ??
+        newData.total ??
+        current.totalRows ??
+        current.total;
     final hasMore = BaseResponse.computeHasMore<T>(
       accumulated: combined,
       latestPage: newData.data,

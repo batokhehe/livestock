@@ -250,10 +250,11 @@ extension PurchaseOrderValidation on PurchaseOrderRequest {
         purchDate != null &&
         supplier != null &&
         supplierAddress != null &&
-        supplierAddress!.trim().isNotEmpty;
+        supplierAddress!.trim().isNotEmpty &&
+        farmLocation != null;
 
     if (purchaseItemType == 'animal') {
-      return isBasicFilled && animalGroup != null && farmLocation != null;
+      return isBasicFilled && animalGroup != null;
     }
 
     if (purchaseItemType == 'feed') {

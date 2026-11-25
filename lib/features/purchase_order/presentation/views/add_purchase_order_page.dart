@@ -242,7 +242,42 @@ class _PurchaseOrderInfoSection extends ConsumerWidget {
                 .setSupplierAddress(value);
           },
         ),
+        if (form.purchaseItemType == 'feed' ||
+            form.purchaseItemType == 'equipment') ...[
+          const SizedBox(height: 12),
+          _FarmLocationSelectField(form: form),
+        ],
       ],
+    );
+  }
+}
+
+class _FarmLocationSelectField extends ConsumerWidget {
+  final PurchaseOrderRequest form;
+
+  const _FarmLocationSelectField({required this.form});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SelectField(
+      label: "Lokasi peternakan",
+      hint: form.farmLocation?.name ?? "Pilih lokasi",
+      icon: AppImages.icHomeHashTag,
+      isMandatoryField: true,
+      onTap: () async {
+        final result = await showModalBottomSheet<FarmLocation?>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => FarmLocationPaginatedBottomSheet(
+            initialSelectedId: form.farmLocation?.id,
+          ),
+        );
+
+        if (result != null) {
+          ref.read(purchaseOrderFormProvider.notifier).setFarmLocation(result);
+        }
+      },
     );
   }
 }
@@ -259,28 +294,7 @@ class _CustomerInfoSection extends ConsumerWidget {
     return SectionCard(
       title: "Informasi Pengiriman",
       children: [
-        SelectField(
-          label: "Lokasi peternakan",
-          hint: form.farmLocation?.name ?? "Pilih lokasi",
-          icon: AppImages.icHomeHashTag,
-          isMandatoryField: true,
-          onTap: () async {
-            final result = await showModalBottomSheet<FarmLocation?>(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (_) => FarmLocationPaginatedBottomSheet(
-                initialSelectedId: form.farmLocation?.id,
-              ),
-            );
-
-            if (result != null) {
-              ref
-                  .read(purchaseOrderFormProvider.notifier)
-                  .setFarmLocation(result);
-            }
-          },
-        ),
+        _FarmLocationSelectField(form: form),
         SizedBox(height: 12),
         TextFields(
           label: "Biaya Pengiriman",

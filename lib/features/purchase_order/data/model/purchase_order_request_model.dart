@@ -59,6 +59,7 @@ class PurchaseOrderRequest {
       "supplier_id": supplier?.id ?? 0,
       "supplier_name": supplier?.name ?? '',
       "supplier_address": supplierAddress ?? '',
+      "farm_location_id": farmLocation?.id ?? 0,
       "notes": notes,
       "items": items?.map((e) => e.toJson()).toList(),
     };
@@ -67,7 +68,6 @@ class PurchaseOrderRequest {
       return {
         ...base,
         "animal_group_id": animalGroup?.id ?? 0,
-        "farm_location_id": farmLocation?.id ?? 0,
         "state": state,
         "city": city,
         "state_id": stateId,
