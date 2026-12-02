@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:livestock/app/providers.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/features/monitoring/data/weight_monitoring_model.dart';
 import 'package:livestock/features/monitoring/data/feed_monitoring_model.dart';
@@ -170,20 +171,12 @@ class _WeightMonitoringList extends ConsumerWidget {
     return dataAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Gagal memuat data\n$e',
-              textAlign: TextAlign.center,
-              style: AppTypography.smallNormalGrey,
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => ref.invalidate(weightMonitoringListProvider),
-              child: const Text('Coba Lagi'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ErrorStateCard(
+            error: e,
+            onRetry: () => ref.invalidate(weightMonitoringListProvider),
+          ),
         ),
       ),
       data: (response) {
@@ -275,20 +268,12 @@ class _FeedMonitoringList extends ConsumerWidget {
     return dataAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Gagal memuat data\n$e',
-              textAlign: TextAlign.center,
-              style: AppTypography.smallNormalGrey,
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => ref.invalidate(feedMonitoringListProvider),
-              child: const Text('Coba Lagi'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ErrorStateCard(
+            error: e,
+            onRetry: () => ref.invalidate(feedMonitoringListProvider),
+          ),
         ),
       ),
       data: (response) {
@@ -379,20 +364,12 @@ class _HealthMonitoringList extends ConsumerWidget {
     return dataAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Gagal memuat data\n$e',
-              textAlign: TextAlign.center,
-              style: AppTypography.smallNormalGrey,
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => ref.invalidate(healthMonitoringListProvider),
-              child: const Text('Coba Lagi'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ErrorStateCard(
+            error: e,
+            onRetry: () => ref.invalidate(healthMonitoringListProvider),
+          ),
         ),
       ),
       data: (response) {
@@ -486,20 +463,12 @@ class _AnimalHealthCheckList extends ConsumerWidget {
     return dataAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Gagal memuat data\n$e',
-              textAlign: TextAlign.center,
-              style: AppTypography.smallNormalGrey,
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => ref.invalidate(animalHealthCheckListProvider),
-              child: const Text('Coba Lagi'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ErrorStateCard(
+            error: e,
+            onRetry: () => ref.invalidate(animalHealthCheckListProvider),
+          ),
         ),
       ),
       data: (response) {

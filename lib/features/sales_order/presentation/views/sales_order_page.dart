@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:livestock/features/user/providers/user_provider.dart';
@@ -73,25 +74,9 @@ class _SalesOrderPageState extends ConsumerState<SalesOrderPage> {
 
   Widget _buildErrorWidget(Object err, StackTrace stack) {
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Terjadi Error:",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Text(err.toString()),
-          const SizedBox(height: 16),
-          const Text(
-            "Stacktrace:",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Text(stack.toString()),
-        ],
-      ),
+      child: ErrorStateCard(error: err),
     );
   }
 

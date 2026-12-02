@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/widgets/status_chips.dart';
 import 'package:livestock/features/monitoring/monitoring_provider.dart';
 import 'package:livestock/features/monitoring/presentation/widgets/paginated_list_footer.dart';
@@ -174,7 +175,7 @@ class _MonitoringMedicinePaginatedBottomSheetState
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text(e.toString())),
+              error: (e, _) => Center(child: Text(ErrorParser.message(e))),
             ),
           ),
         ],

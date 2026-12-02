@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/features/dashboard/providers/dashboard_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:livestock/core/theme/AppColors.dart';
@@ -61,7 +62,10 @@ class _MonitoringSection extends ConsumerWidget {
 
     return monitoringAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, s) => Center(child: Text("Error: $e")),
+      error: (e, s) => ErrorStateCard(
+        error: e,
+        onRetry: () => ref.invalidate(dashboardMonitoringProvider),
+      ),
       data: (monitoring) {
         final feed = monitoring.feedMonitoring;
         final weight = monitoring.weightMonitoring;

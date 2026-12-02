@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppTypography.dart';
 import 'package:livestock/core/widgets/card_wrapper.dart';
@@ -179,7 +180,7 @@ class _EmployeeAttendancePageState
           ),
           error: (error, _) => Center(
             child: Text(
-              "Gagal memuat data pekerja\n$error",
+              "Gagal memuat data pekerja\n${ErrorParser.message(error)}",
               textAlign: TextAlign.center,
               style: AppTypography.smallNormalGrey,
             ),

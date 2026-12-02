@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livestock/core/data/model/chart_of_account_model.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppTypography.dart';
 import 'package:livestock/features/purchase_order/presentation/views/create_invoice/purchase_invoice_provider.dart';
@@ -170,7 +171,7 @@ class _CancelPurchaseInvoiceBottomSheetState
                       },
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
-                      error: (e, s) => Center(child: Text("Error: $e")),
+                      error: (e, s) => Center(child: Text(ErrorParser.message(e))),
                     ),
               ),
               const SizedBox(height: 24),

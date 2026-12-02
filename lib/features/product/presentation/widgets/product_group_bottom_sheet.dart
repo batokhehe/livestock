@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/features/product/presentation/widgets/product_card.dart';
 
 import '../../../../app/providers.dart';
@@ -69,7 +70,7 @@ class ProductGroupBottomSheet extends ConsumerWidget {
                 child: dataAsync.when(
                   loading: () =>
                       const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text("Error: $e")),
+                  error: (e, _) => Center(child: Text(ErrorParser.message(e))),
                   data: (animals) {
                     if (animals.data.isEmpty) {
                       return Center(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/features/dashboard/providers/dashboard_provider.dart';
 import 'package:livestock/features/dashboard/presentation/widgets/operational_item_card.dart';
 import 'package:livestock/features/dashboard/presentation/widgets/operational_card.dart';
@@ -16,7 +17,10 @@ class OperationalView extends ConsumerWidget {
 
     return opsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, s) => Center(child: Text("Error: $e")),
+      error: (e, s) => ErrorStateCard(
+        error: e,
+        onRetry: () => ref.invalidate(dashboardOperationalProvider),
+      ),
       data: (ops) {
         return Column(
           children: [

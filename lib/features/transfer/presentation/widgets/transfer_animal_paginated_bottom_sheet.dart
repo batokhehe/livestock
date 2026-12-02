@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'dart:async';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppTypography.dart';
@@ -188,7 +189,7 @@ class _TransferAnimalPaginatedBottomSheetState
               loading: () => const Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               ),
-              error: (e, _) => Center(child: Text(e.toString())),
+              error: (e, _) => Center(child: Text(ErrorParser.message(e))),
             ),
           ),
           SafeArea(

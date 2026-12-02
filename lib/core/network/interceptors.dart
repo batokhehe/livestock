@@ -33,7 +33,7 @@ class ApiInterceptor extends Interceptor {
     print("RESPONSE DATA: ${err.response?.data}");
     final appError = ErrorParser.parse(err);
     handler.reject(
-      err.copyWith(error: appError.message),
+      err.copyWith(error: appError),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppImages.dart';
 import 'package:livestock/core/theme/AppTypography.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/core/widgets/search_bar_card.dart';
 import '../../stock_inventory_provider.dart';
 import '../widgets/stock_item_list_card.dart';
@@ -207,37 +208,12 @@ class _StockDetailPageState extends ConsumerState<StockDetailPage> {
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 48,
-                color: AppColors.danger,
-              ),
-              const SizedBox(height: 12),
-              Text("Gagal memuat data", style: AppTypography.mediumBoldBlack),
-              const SizedBox(height: 6),
-              Text(
-                state.error!,
-                textAlign: TextAlign.center,
-                style: AppTypography.xSmallNormalGrey,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () {
-                  ref.read(stockInventoryNotifierProvider.notifier).refresh();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: const Text("Coba Lagi"),
-              ),
-            ],
+          child: ErrorStateCard(
+            message: state.error,
+            statusCode: state.errorCode,
+            onRetry: () {
+              ref.read(stockInventoryNotifierProvider.notifier).refresh();
+            },
           ),
         ),
       );

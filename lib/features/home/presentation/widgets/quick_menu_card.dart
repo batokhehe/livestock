@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import '../../../user/providers/user_provider.dart';
 
 import '../../../../core/theme/AppImages.dart';
@@ -27,7 +28,7 @@ class QuickMenu extends ConsumerWidget {
 
     return userAsync.when(
       loading: () => const SizedBox(),
-      error: (e, _) => Text("Error: $e"),
+      error: (e, _) => Text(ErrorParser.message(e)),
       data: (user) {
         final menus = [
           if (user?.hasPermission('purchorders-read') ?? false)

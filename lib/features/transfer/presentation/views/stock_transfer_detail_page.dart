@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppImages.dart';
@@ -31,7 +32,7 @@ class StockTransferDetailPage extends ConsumerWidget {
       ),
       body: detailAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Error: $e")),
+        error: (e, _) => Center(child: Text(ErrorParser.message(e))),
         data: (detail) {
           final transferDate = DateTime.tryParse(detail.transferDate) ?? DateTime.now();
           final double qtyDouble = double.tryParse(detail.qty) ?? 0;

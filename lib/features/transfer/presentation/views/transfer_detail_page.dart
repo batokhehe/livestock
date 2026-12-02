@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppImages.dart';
@@ -40,7 +41,7 @@ class TransferDetailPage extends ConsumerWidget {
                 const Icon(Icons.error_outline, size: 48, color: AppColors.danger),
                 const SizedBox(height: 12),
                 Text(
-                  "Gagal memuat detail pemindahan:\n$e",
+                  "Gagal memuat detail pemindahan:\n${ErrorParser.message(e)}",
                   textAlign: TextAlign.center,
                   style: AppTypography.smallNormalBlack,
                 ),

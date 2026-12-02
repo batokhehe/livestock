@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 
 import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppTypography.dart';
@@ -110,25 +111,13 @@ class _DispatchPageState extends ConsumerState<DispatchPage> {
               child: dataAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (err, stack) {
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Terjadi Error:",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(err.toString()),
-                        const SizedBox(height: 16),
-                        const Text(
-                          "Stacktrace:",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(stack.toString()),
-                      ],
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: ErrorStateCard(
+                        error: err,
+                        onRetry: () => ref.read(dispatchListProvider.notifier).refresh(),
+                      ),
                     ),
                   );
                 },

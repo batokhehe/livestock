@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/widgets/search_bar_card.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
@@ -92,7 +93,7 @@ class _HealthCheckAnimalBottomSheetState extends ConsumerState<HealthCheckAnimal
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Gagal memuat data hewan\n$error",
+                "Gagal memuat data hewan\n${ErrorParser.message(error)}",
                 textAlign: TextAlign.center,
                 style: AppTypography.smallNormalGrey,
               ),

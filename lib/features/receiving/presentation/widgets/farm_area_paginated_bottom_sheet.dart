@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livestock/core/data/model/farm_area_model.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'dart:async';
 
 import '../../../../app/providers.dart';
@@ -165,7 +166,7 @@ class _FarmAreaPaginatedBottomSheetState
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text(e.toString())),
+              error: (e, _) => Center(child: Text(ErrorParser.message(e))),
             ),
           ),
           const SizedBox(height: 20),

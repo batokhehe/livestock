@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/features/dashboard/providers/dashboard_provider.dart';
 
 import '../../../../core/theme/AppColors.dart';
@@ -14,7 +15,10 @@ class StatusGridCard extends ConsumerWidget {
 
     return salesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, s) => Center(child: Text("Error: $e")),
+      error: (e, s) => ErrorStateCard(
+        error: e,
+        onRetry: () => ref.invalidate(dashboardSalesProvider),
+      ),
       data: (sales) {
         return GridView.count(
       shrinkWrap: true,

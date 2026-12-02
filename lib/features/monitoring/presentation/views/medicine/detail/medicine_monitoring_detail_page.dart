@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppImages.dart';
@@ -41,7 +42,7 @@ class MedicineMonitoringDetailPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Gagal memuat detail Monitoring\n$err',
+                  'Gagal memuat detail Monitoring\n${ErrorParser.message(err)}',
                   textAlign: TextAlign.center,
                   style: AppTypography.smallNormalGrey,
                 ),

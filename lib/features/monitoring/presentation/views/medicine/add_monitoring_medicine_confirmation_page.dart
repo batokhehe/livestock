@@ -219,6 +219,12 @@ class _FarmInfoSection extends ConsumerWidget {
     final area = ref.watch(selectedMonitoringAreaProvider);
     final animalCountAsync = ref.watch(monitoringAnimalAvailableCountProvider);
     final animalCount = animalCountAsync.value ?? 0;
+    final items = ref.watch(addedMonitoringMedicineItemsProvider);
+    final totalQty = items.fold<double>(
+      0.0,
+      (sum, item) => sum + (item.quantity ?? 0.0),
+    );
+    final unitPerAnimalStr = formatUnitPerAnimal(totalQty, animalCount);
 
     return SectionCard(
       title: "Informasi Peternakan",
@@ -262,7 +268,7 @@ class _FarmInfoSection extends ConsumerWidget {
                     style: AppTypography.smallNormalBlack,
                   ),
                   Text(
-                    "$animalCount Hewan",
+                    "$unitPerAnimalStr Unit",
                     style: AppTypography.smallBoldBlack,
                   ),
                 ],

@@ -1,12 +1,20 @@
 📱 Release Notes
 🔧 Perbaikan & Peningkatan
 
-Module Monitoring
-- Dukungan chip filter (Pakan, Kesehatan, Bobot, Pengobatan) yang kini dapat digeser secara horizontal (scrollable)
-- Standardisasi status saat submit dan pembaruan data monitoring kesehatan menjadi 'confirmed'
-- Dukungan input angka desimal (termasuk pemisah koma dan titik) serta kalkulasi harga otomatis pada pakan dan obat
-- Optimalisasi format tampilan kuantitas dan stok agar bilangan bulat ditampilkan rapi tanpa desimal .0
+### Perbaikan & Peningkatan
 
-Module Penjualan (Sales Order)
-- Penentuan harga otomatis berbasis kelas hewan (class-based pricing) saat memilih hewan
-- Peningkatan alur penambahan dan pengeditan profil hewan pada rincian pesanan penjualan
+- Monitoring – Stabilitas Pagination & Daftar Item
+  - Memperbaiki kendala daftar obat pada *Tambah Monitoring Kesehatan* (serta seluruh daftar & *bottom sheet* monitoring lainnya) yang terkadang gagal memuat halaman berikutnya atau menampilkan *loading* berputar terus-menerus.
+  - Menambahkan tombol **Coba Lagi** di bagian bawah daftar apabila pemuatan halaman lanjutan gagal, tanpa menghilangkan data yang sudah tampil.
+  - Mengurutkan daftar pilihan item monitoring (pakan & obat) berdasarkan nama secara alfabetis (A–Z) dan daftar hewan berdasarkan ID terbaru.
+
+- Pembelian (Pakan / Obat) – Filter Pemasok & Item
+  - Menambahkan pilihan **Tipe Pembelian** (`Pakan` atau `Obat`) sebelum memilih pemasok pada form Tambah & Edit Pembelian.
+  - Daftar pemasok dan daftar item Pakan/Obat kini otomatis terfilter sesuai tipe yang dipilih serta diurutkan berdasarkan nama (A–Z).
+
+- Monitoring – Perhitungan Satuan per Hewan
+  - Menyesuaikan tampilan nilai *satuan per hewan* pada halaman konfirmasi Tambah Monitoring Pakan, Tambah Monitoring Kesehatan, dan Edit Monitoring Kesehatan agar menampilkan hasil rasio `total kuantitas / jumlah hewan tersedia` secara konsisten dengan halaman Detail.
+
+- Penanganan Error & Tampilan Status Kosong (Home, Dashboard & Seluruh Modul)
+  - Mengubah seluruh tampilan error jaringan/API (termasuk error `403` / tidak diizinkan) agar tidak menampilkan detail teknis `DioException` maupun *stacktrace*, melainkan pesan yang mudah dipahami serta card khusus **Akses Tidak Diizinkan** dengan tombol **Coba Lagi**.
+  - Memperbarui tampilan status kosong untuk **"Belum ada transaksi"** di Home dan **"Belum ada penjualan terbaru"** di Dashboard menggunakan card informasi yang lebih rapi.

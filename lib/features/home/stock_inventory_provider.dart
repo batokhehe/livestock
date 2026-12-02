@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import '../../app/providers.dart';
 import 'data/api/stock_inventory_api.dart';
 import 'data/models/stock_inventory_model.dart';
@@ -19,6 +20,7 @@ class StockInventoryState {
   final bool hasMore;
   final int page;
   final String? error;
+  final int? errorCode;
 
   const StockInventoryState({
     this.items = const [],
@@ -28,6 +30,7 @@ class StockInventoryState {
     this.hasMore = true,
     this.page = 1,
     this.error,
+    this.errorCode,
   });
 
   StockInventoryState copyWith({
@@ -38,6 +41,7 @@ class StockInventoryState {
     bool? hasMore,
     int? page,
     String? error,
+    int? errorCode,
   }) {
     return StockInventoryState(
       items: items ?? this.items,
@@ -47,6 +51,7 @@ class StockInventoryState {
       hasMore: hasMore ?? this.hasMore,
       page: page ?? this.page,
       error: error,
+      errorCode: errorCode,
     );
   }
 }
@@ -92,9 +97,11 @@ class StockInventoryNotifier extends StateNotifier<StockInventoryState> {
         page: 1,
       );
     } catch (e) {
+      final parsed = ErrorParser.parse(e);
       state = state.copyWith(
         isLoading: false,
-        error: e.toString(),
+        error: parsed.message,
+        errorCode: parsed.code,
       );
     }
   }

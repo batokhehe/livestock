@@ -48,6 +48,14 @@ String formatPrice(num value) {
   }
 }
 
+/// Formats unit per animal like detail pages: up to 2 decimals, no `.0` if whole.
+String formatUnitPerAnimal(num totalQty, int animalCount) {
+  final double unitPerAnimal = animalCount > 0 ? totalQty / animalCount : 0.0;
+  return unitPerAnimal.toStringAsFixed(
+    unitPerAnimal.truncateToDouble() == unitPerAnimal ? 0 : 2,
+  );
+}
+
 bool equalsIgnoreCase(String? string1, String? string2) {
   return string1?.toLowerCase() == string2?.toLowerCase();
 }

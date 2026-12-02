@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:livestock/core/widgets/empty_state_card.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/features/dashboard/providers/dashboard_provider.dart';
 
 import '../../../../core/theme/AppColors.dart';
@@ -30,10 +32,19 @@ class LatestTransactionCard extends ConsumerWidget {
           const SizedBox(height: 12),
           latestSalesAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, s) => Center(child: Text("Error: $e")),
+            error: (e, s) => ErrorStateCard(
+              error: e,
+              compact: true,
+              onRetry: () => ref.invalidate(latestSalesOrderProvider),
+            ),
             data: (sales) {
               if (sales.isEmpty) {
-                return const Center(child: Text("Belum ada penjualan terbaru"));
+                return const EmptyStateCard(
+                  compact: true,
+                  icon: Icons.receipt_long_outlined,
+                  title: "Belum ada penjualan terbaru",
+                  subtitle: "Data penjualan terbaru akan tampil di sini.",
+                );
               }
               return Column(
                 children: sales.map((sale) {

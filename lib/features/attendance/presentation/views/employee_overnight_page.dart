@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 
 import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppImages.dart';
@@ -185,7 +186,7 @@ class _EmployeeAttendancePageState
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => Center(
             child: Text(
-              "Gagal memuat data karyawan\n$error",
+              "Gagal memuat data karyawan\n${ErrorParser.message(error)}",
               textAlign: TextAlign.center,
               style: AppTypography.smallNormalGrey,
             ),

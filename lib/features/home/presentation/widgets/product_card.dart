@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/widgets/empty_state_card.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/features/home/presentation/providers/home_provider.dart';
@@ -16,10 +18,19 @@ class ProductCard extends ConsumerWidget {
       height: 150,
       child: latestSOAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text("Gagal memuat data: $err")),
+        error: (err, _) => ErrorStateCard(
+          error: err,
+          compact: true,
+          onRetry: () => ref.invalidate(latestSalesOrderProvider),
+        ),
         data: (list) {
           if (list.isEmpty) {
-            return const Center(child: Text("Belum ada transaksi"));
+            return const EmptyStateCard(
+              compact: true,
+              icon: Icons.receipt_long_outlined,
+              title: "Belum ada transaksi",
+              subtitle: "Transaksi penjualan terbaru akan muncul di sini.",
+            );
           }
           return ListView.separated(
             scrollDirection: Axis.horizontal,
