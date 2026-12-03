@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:livestock/core/widgets/error_state_card.dart';
+import 'package:livestock/features/user/providers/user_provider.dart';
 
 import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppImages.dart';
@@ -40,6 +41,18 @@ class _PurchaseOrderPageState extends ConsumerState<PurchaseOrderPage> {
         ref.read(purchaseOrderListProvider.notifier).fetch();
       }
     });
+
+    Future.microtask(() {
+      if (!mounted) return;
+      final user = ref.read(userProvider).value;
+      final allowedTabs = PurchaseOrderTab.values
+          .where((tab) => user?.hasPermission(tab.readPermission) ?? false)
+          .toList();
+      final currentTab = ref.read(purchaseOrderTabProvider);
+      if (allowedTabs.isNotEmpty && !allowedTabs.contains(currentTab)) {
+        ref.read(purchaseOrderTabProvider.notifier).state = allowedTabs.first;
+      }
+    });
   }
 
   @override
@@ -53,6 +66,18 @@ class _PurchaseOrderPageState extends ConsumerState<PurchaseOrderPage> {
   Widget build(BuildContext context) {
     final dataAsync = ref.watch(purchaseOrderListProvider);
     final activeTab = ref.watch(purchaseOrderTabProvider);
+    final user = ref.watch(userProvider).value;
+    final allowedTabs = PurchaseOrderTab.values
+        .where((tab) => user?.hasPermission(tab.readPermission) ?? false)
+        .toList();
+
+    if (allowedTabs.isNotEmpty && !allowedTabs.contains(activeTab)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(purchaseOrderTabProvider.notifier).state = allowedTabs.first;
+        }
+      });
+    }
 
     return Scaffold(
       backgroundColor: AppColors.greyBg,
@@ -73,18 +98,18 @@ class _PurchaseOrderPageState extends ConsumerState<PurchaseOrderPage> {
       body: Column(
         children: [
           SearchBarCard(hint: 'Cari Pembelian', controller: searchCtrl),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                _tabItem(PurchaseOrderTab.animal, activeTab),
-                const SizedBox(width: 8),
-                _tabItem(PurchaseOrderTab.feed, activeTab),
-                const SizedBox(width: 8),
-                _tabItem(PurchaseOrderTab.equipment, activeTab),
-              ],
+          if (allowedTabs.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  for (int i = 0; i < allowedTabs.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    _tabItem(allowedTabs[i], activeTab),
+                  ],
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 12),
           Expanded(
             child: RefreshIndicator(
@@ -107,12 +132,13 @@ class _PurchaseOrderPageState extends ConsumerState<PurchaseOrderPage> {
               ),
             ),
           ),
-          BottomButton(
-            text: 'Tambah Pembelian',
-            onPressed: () {
-              context.push('/purchase-order/add?type=${activeTab.apiValue}');
-            },
-          ),
+          if (user?.hasPermission(activeTab.createPermission) ?? false)
+            BottomButton(
+              text: 'Tambah Pembelian',
+              onPressed: () {
+                context.push('/purchase-order/add?type=${activeTab.apiValue}');
+              },
+            ),
         ],
       ),
     );

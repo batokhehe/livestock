@@ -31,7 +31,9 @@ class QuickMenu extends ConsumerWidget {
       error: (e, _) => Text(ErrorParser.message(e)),
       data: (user) {
         final menus = [
-          if (user?.hasPermission('purchorders-read') ?? false)
+          if ((user?.hasPermission('purchorders-animal-read') ?? false) ||
+              (user?.hasPermission('purchorders-feed-medicine-read') ?? false) ||
+              (user?.hasPermission('purchorders-equipment-read') ?? false))
             const QuickMenuItem(
               image: AppImages.icDocumentForward,
               label: 'Pembelian',

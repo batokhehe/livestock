@@ -125,11 +125,16 @@ class PurchaseOrderDetailPage extends ConsumerWidget {
     final canCreateInvoice =
         (user?.hasPermission('invoices-create') ?? false) &&
         data.amountRemainder > 0;
-    bool canUpdatePO = true;
+    final orderTab = data.animalGroup != null
+        ? PurchaseOrderTab.animal
+        : (data.feedType != null
+              ? PurchaseOrderTab.feed
+              : PurchaseOrderTab.equipment);
+    bool canUpdatePO = user?.hasPermission(orderTab.updatePermission) ?? false;
 
     // Validation: Hide edit button if already has invoices
     // EXCEPT if all invoices are canceled
-    if (invoices.isNotEmpty) {
+    if (canUpdatePO && invoices.isNotEmpty) {
       final allCanceled = invoices.every(
         (inv) => inv.paymentStatus == 'canceled',
       );

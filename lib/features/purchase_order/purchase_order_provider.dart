@@ -34,6 +34,39 @@ extension PurchaseOrderTabX on PurchaseOrderTab {
         return 'Peralatan';
     }
   }
+
+  String get readPermission {
+    switch (this) {
+      case PurchaseOrderTab.animal:
+        return 'purchorders-animal-read';
+      case PurchaseOrderTab.feed:
+        return 'purchorders-feed-medicine-read';
+      case PurchaseOrderTab.equipment:
+        return 'purchorders-equipment-read';
+    }
+  }
+
+  String get createPermission {
+    switch (this) {
+      case PurchaseOrderTab.animal:
+        return 'purchorders-animal-create';
+      case PurchaseOrderTab.feed:
+        return 'purchorders-feed-medicine-create';
+      case PurchaseOrderTab.equipment:
+        return 'purchorders-equipment-create';
+    }
+  }
+
+  String get updatePermission {
+    switch (this) {
+      case PurchaseOrderTab.animal:
+        return 'purchorders-animal-update';
+      case PurchaseOrderTab.feed:
+        return 'purchorders-feed-medicine-update';
+      case PurchaseOrderTab.equipment:
+        return 'purchorders-equipment-update';
+    }
+  }
 }
 
 final purchaseOrderSearchProvider = StateProvider.autoDispose<String>((ref) => '');
