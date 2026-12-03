@@ -69,3 +69,27 @@ class MonitoringItem {
     }
   }
 }
+
+/// Mengambil satuan yang terkunci dari [items] (selain [editingItem] jika ada).
+String? resolveLockedMonitoringUnit(
+  List<MonitoringItem> items, {
+  MonitoringItem? editingItem,
+}) {
+  for (final item in items) {
+    if (editingItem != null && identical(item, editingItem)) continue;
+    final unit = item.unit?.trim() ?? '';
+    if (unit.isNotEmpty) return unit;
+  }
+  return null;
+}
+
+/// Mengecek apakah satuan [itemUom] sesuai dengan [lockedUnit] (case-insensitive).
+bool isMonitoringUnitAllowed(
+  String itemUom,
+  String? lockedUnit, {
+  required String fallbackUom,
+}) {
+  if (lockedUnit == null || lockedUnit.trim().isEmpty) return true;
+  final effective = itemUom.trim().isNotEmpty ? itemUom.trim() : fallbackUom;
+  return effective.toLowerCase() == lockedUnit.trim().toLowerCase();
+}

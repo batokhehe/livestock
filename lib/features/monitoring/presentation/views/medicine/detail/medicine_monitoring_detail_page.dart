@@ -355,26 +355,26 @@ class _FarmInfoSection extends StatelessWidget {
                 subtitle: "Hewan Terpantau",
                 image: AppImages.icProduct,
               ),
-              const SizedBox(height: 8),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.fieldBorder,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "satuan per hewan",
-                    style: AppTypography.smallNormalBlack,
-                  ),
-                  Text(
-                    "$unitPerAnimalStr Unit",
-                    style: AppTypography.smallBoldBlack,
-                  ),
-                ],
-              ),
+              // const SizedBox(height: 8),
+              // const Divider(
+              //   height: 1,
+              //   thickness: 1,
+              //   color: AppColors.fieldBorder,
+              // ),
+              // const SizedBox(height: 8),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     const Text(
+              //       "satuan per hewan",
+              //       style: AppTypography.smallNormalBlack,
+              //     ),
+              //     Text(
+              //       "$unitPerAnimalStr Unit",
+              //       style: AppTypography.smallBoldBlack,
+              //     ),
+              //   ],
+              // ),
             ],
           ),
         ),

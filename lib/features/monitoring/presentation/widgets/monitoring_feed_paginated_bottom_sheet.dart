@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/widgets/status_chips.dart';
+import 'package:livestock/features/monitoring/data/monitoring_item_model.dart';
 import 'package:livestock/features/monitoring/monitoring_provider.dart';
+import 'package:livestock/features/monitoring/presentation/widgets/locked_unit_banner.dart';
 import 'package:livestock/features/monitoring/presentation/widgets/paginated_list_footer.dart';
 
 import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppTypography.dart';
 
 class MonitoringFeedPaginatedBottomSheet extends ConsumerStatefulWidget {
-  const MonitoringFeedPaginatedBottomSheet({super.key});
+  final String? lockedUnit;
+
+  const MonitoringFeedPaginatedBottomSheet({super.key, this.lockedUnit});
 
   @override
   ConsumerState<MonitoringFeedPaginatedBottomSheet> createState() =>
@@ -71,6 +75,8 @@ class _MonitoringFeedPaginatedBottomSheetState
             ],
           ),
           const SizedBox(height: 12),
+          if (widget.lockedUnit != null && widget.lockedUnit!.trim().isNotEmpty)
+            LockedUnitBanner(lockedUnit: widget.lockedUnit!),
           Expanded(
             child: asyncData.when(
               data: (res) {
@@ -103,41 +109,50 @@ class _MonitoringFeedPaginatedBottomSheetState
                     }
 
                     final item = items[index];
+                    final isAllowed = isMonitoringUnitAllowed(
+                      item.uom,
+                      widget.lockedUnit,
+                      fallbackUom: 'Karung',
+                    );
 
                     return InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => Navigator.pop(context, item),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.fieldBorder),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.name,
-                                    style: AppTypography.smallBoldBlack,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "${item.code} • ${item.uom.isNotEmpty ? item.uom : 'Karung'}",
-                                    style: AppTypography.xSmallNormalBlack,
-                                  ),
-                                ],
+                      onTap: isAllowed ? () => Navigator.pop(context, item) : null,
+                      child: Opacity(
+                        opacity: isAllowed ? 1.0 : 0.45,
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: isAllowed ? null : AppColors.greyBg,
+                            border: Border.all(color: AppColors.fieldBorder),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.name,
+                                      style: AppTypography.smallBoldBlack,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      "${item.code} • ${item.uom.isNotEmpty ? item.uom : 'Karung'}",
+                                      style: AppTypography.xSmallNormalBlack,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            StatusChips(
-                              text:
-                                  "${item.quantity % 1 == 0 ? item.quantity.toInt() : item.quantity} Kuantitas",
-                              color: AppColors.success,
-                            ),
-                          ],
+                              StatusChips(
+                                text:
+                                    "${item.quantity % 1 == 0 ? item.quantity.toInt() : item.quantity} Kuantitas",
+                                color: AppColors.success,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

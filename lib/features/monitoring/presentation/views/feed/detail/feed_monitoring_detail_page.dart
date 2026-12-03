@@ -83,7 +83,7 @@ class FeedMonitoringDetailPage extends ConsumerWidget {
                         ),
                       )
                     else
-                      ...data.details.map((item) => _itemCard(item)),
+                      ...data.details.map((item) => _itemCard(item, data.uom)),
                   ],
                 ),
               ),
@@ -153,13 +153,14 @@ class FeedMonitoringDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _itemCard(FeedMonitoringDetail item) {
+  Widget _itemCard(FeedMonitoringDetail item, String parentUom) {
     final qty = item.quantity;
     final qtyStr = qty.toStringAsFixed(qty.truncateToDouble() == qty ? 0 : 2);
 
     final name = item.feedMedicine?.name ?? "-";
     final code = item.feedMedicineCode;
-    final uom = item.uom.isNotEmpty ? item.uom : "Karung";
+    final itemUom = item.uom.isNotEmpty ? item.uom : "Karung";
+    final inputUom = parentUom.trim().isNotEmpty ? parentUom.trim() : itemUom;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -189,13 +190,12 @@ class FeedMonitoringDetailPage extends ConsumerWidget {
                   ],
                 ),
               ),
-              // Column(
-              //   crossAxisAlignment: CrossAxisAlignment.end,
-              //   children: [
-              //     StatusChips(text: "$qtyStr Stok", color: AppColors.success),
-              //     Text(uom, style: AppTypography.smallNormalGrey),
-              //   ],
-              // ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(itemUom, style: AppTypography.smallNormalGrey),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -208,7 +208,7 @@ class FeedMonitoringDetailPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "$qtyStr $uom".trim(),
+                    "$qtyStr $inputUom".trim(),
                     style: AppTypography.smallBoldBlack,
                   ),
                   const Text("Kuantitas", style: AppTypography.smallNormalGrey),
@@ -218,7 +218,7 @@ class FeedMonitoringDetailPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    "${item.qtyRatioPerAnimal.toStringAsFixed(item.qtyRatioPerAnimal.truncateToDouble() == item.qtyRatioPerAnimal ? 0 : 2)} ${uom.toLowerCase()}",
+                    "${item.qtyRatioPerAnimal.toStringAsFixed(item.qtyRatioPerAnimal.truncateToDouble() == item.qtyRatioPerAnimal ? 0 : 2)} ${inputUom.toLowerCase()}",
                     style: AppTypography.smallBoldBlack,
                   ),
                   const Text(
@@ -361,6 +361,7 @@ class _FarmInfoSection extends StatelessWidget {
     final unitPerAnimalStr = data.unitPerAnimal.toStringAsFixed(
       data.unitPerAnimal.truncateToDouble() == data.unitPerAnimal ? 0 : 2,
     );
+    final satuanLabel = data.uom.trim().isNotEmpty ? data.uom.trim() : 'Unit';
 
     return SectionCard(
       title: "Informasi Peternakan",
@@ -404,7 +405,7 @@ class _FarmInfoSection extends StatelessWidget {
                     style: AppTypography.smallNormalBlack,
                   ),
                   Text(
-                    "$unitPerAnimalStr Unit",
+                    "$unitPerAnimalStr $satuanLabel",
                     style: AppTypography.smallBoldBlack,
                   ),
                 ],

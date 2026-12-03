@@ -312,6 +312,8 @@ class _FarmInfoSection extends ConsumerWidget {
       (sum, item) => sum + (item.quantity ?? 0.0),
     );
     final unitPerAnimalStr = formatUnitPerAnimal(totalQty, animalCount);
+    final rawSatuan = ref.watch(monitoringFeedSatuanProvider).trim();
+    final satuanLabel = rawSatuan.isNotEmpty ? rawSatuan : 'Unit';
 
     return SectionCard(
       title: "Informasi Peternakan",
@@ -355,7 +357,7 @@ class _FarmInfoSection extends ConsumerWidget {
                     style: AppTypography.smallNormalBlack,
                   ),
                   Text(
-                    "$unitPerAnimalStr Unit",
+                    "$unitPerAnimalStr $satuanLabel",
                     style: AppTypography.smallBoldBlack,
                   ),
                 ],

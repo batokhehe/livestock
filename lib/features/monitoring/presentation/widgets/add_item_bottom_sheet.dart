@@ -13,7 +13,8 @@ import 'monitoring_feed_paginated_bottom_sheet.dart';
 
 class AddItemBottomSheet extends StatefulWidget {
   final MonitoringItem? itemToEdit;
-  const AddItemBottomSheet({super.key, this.itemToEdit});
+  final String? lockedUnit;
+  const AddItemBottomSheet({super.key, this.itemToEdit, this.lockedUnit});
 
   @override
   State<AddItemBottomSheet> createState() => _AddItemBottomSheetState();
@@ -245,11 +246,11 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
                           MonitoringItem(
                             name: nameCtrl.text,
                             code: codeCtrl.text,
-                            unit:
-                                widget.itemToEdit?.unit ??
-                                (selectedFeed?.uom.isNotEmpty == true
+                            unit: selectedFeed != null
+                                ? (selectedFeed!.uom.isNotEmpty
                                     ? selectedFeed!.uom
-                                    : "Pakan"),
+                                    : "Karung")
+                                : (widget.itemToEdit?.unit ?? "Karung"),
                             quantity: parsedQty % 1 == 0
                                 ? parsedQty.toInt()
                                 : parsedQty,
@@ -279,7 +280,8 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const MonitoringFeedPaginatedBottomSheet(),
+      builder: (_) =>
+          MonitoringFeedPaginatedBottomSheet(lockedUnit: widget.lockedUnit),
     );
     if (result != null) {
       setState(() {

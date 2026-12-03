@@ -24,11 +24,12 @@ class _AddMonitoringFeedStep2PageState
   List<MonitoringItem> get items => ref.read(addedMonitoringFeedItemsProvider);
 
   void _openAddItemSheet() async {
+    final lockedUnit = resolveLockedMonitoringUnit(items);
     final result = await showModalBottomSheet<MonitoringItem>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const AddItemBottomSheet(),
+      builder: (_) => AddItemBottomSheet(lockedUnit: lockedUnit),
     );
 
     if (result != null) {
@@ -39,11 +40,15 @@ class _AddMonitoringFeedStep2PageState
   }
 
   void _openEditItemSheet(int index, MonitoringItem item) async {
+    final lockedUnit = resolveLockedMonitoringUnit(items, editingItem: item);
     final result = await showModalBottomSheet<MonitoringItem>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddItemBottomSheet(itemToEdit: item),
+      builder: (_) => AddItemBottomSheet(
+        itemToEdit: item,
+        lockedUnit: lockedUnit,
+      ),
     );
 
     if (result != null) {
