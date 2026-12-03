@@ -36,10 +36,24 @@ String monthName(int m) {
 }
 
 String formatPrice(num value) {
-  final str = value == value.toInt()
-      ? value.toInt().toString()
-      : value.toStringAsFixed(0);
-  return str.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.');
+  if (value % 1 == 0) {
+    final str = value.toInt().toString();
+    return str.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.');
+  } else {
+    final fixed = value.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
+    final parts = fixed.split('.');
+    final intPart = parts[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.');
+    final decPart = parts.length > 1 ? parts[1] : '';
+    return decPart.isEmpty ? intPart : '$intPart,$decPart';
+  }
+}
+
+/// Formats unit per animal like detail pages: up to 2 decimals, no `.0` if whole.
+String formatUnitPerAnimal(num totalQty, int animalCount) {
+  final double unitPerAnimal = animalCount > 0 ? totalQty / animalCount : 0.0;
+  return unitPerAnimal.toStringAsFixed(
+    unitPerAnimal.truncateToDouble() == unitPerAnimal ? 0 : 2,
+  );
 }
 
 bool equalsIgnoreCase(String? string1, String? string2) {

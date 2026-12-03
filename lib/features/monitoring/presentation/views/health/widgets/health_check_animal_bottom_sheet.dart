@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/widgets/search_bar_card.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppTypography.dart';
 import 'package:livestock/features/monitoring/monitoring_provider.dart';
+import 'package:livestock/features/monitoring/presentation/widgets/paginated_list_footer.dart';
 
 class HealthCheckAnimalBottomSheet extends ConsumerStatefulWidget {
   final int farmLocationId;
@@ -91,7 +93,7 @@ class _HealthCheckAnimalBottomSheetState extends ConsumerState<HealthCheckAnimal
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Gagal memuat data hewan\n$error",
+                "Gagal memuat data hewan\n${ErrorParser.message(error)}",
                 textAlign: TextAlign.center,
                 style: AppTypography.smallNormalGrey,
               ),
@@ -105,8 +107,8 @@ class _HealthCheckAnimalBottomSheetState extends ConsumerState<HealthCheckAnimal
         ),
         data: (d) {
           final items = d.data;
-          final total = d.total ?? 0;
-          final hasMore = items.length < total;
+          final hasMore = d.canLoadMore;
+          final showFooter = hasMore || d.loadMoreError != null;
 
           return Padding(
             padding: const EdgeInsets.all(16),
@@ -157,12 +159,21 @@ class _HealthCheckAnimalBottomSheetState extends ConsumerState<HealthCheckAnimal
                         )
                       : ListView.builder(
                           controller: _scrollController,
-                          itemCount: items.length + (hasMore ? 1 : 0),
+                          itemCount: items.length + (showFooter ? 1 : 0),
                           itemBuilder: (_, i) {
                             if (i == items.length) {
-                              return const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Center(child: CircularProgressIndicator()),
+                              return PaginatedListFooter(
+                                hasMore: hasMore,
+                                loadMoreError: d.loadMoreError,
+                                scrollController: _scrollController,
+                                onLoadMore: () => ref
+                                    .read(
+                                      paginatedHealthCheckAnimalProvider((
+                                        farmLocationId: widget.farmLocationId,
+                                        farmAreaId: widget.farmAreaId,
+                                      )).notifier,
+                                    )
+                                    .loadMore(),
                               );
                             }
                             final e = items[i];

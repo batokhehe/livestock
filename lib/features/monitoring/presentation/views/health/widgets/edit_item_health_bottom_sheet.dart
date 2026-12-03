@@ -14,7 +14,12 @@ import 'monitoring_health_medicine_paginated_bottom_sheet.dart';
 
 class EditItemHealthBottomSheet extends ConsumerStatefulWidget {
   final MonitoringItem itemToEdit;
-  const EditItemHealthBottomSheet({super.key, required this.itemToEdit});
+  final String? lockedUnit;
+  const EditItemHealthBottomSheet({
+    super.key,
+    required this.itemToEdit,
+    this.lockedUnit,
+  });
 
   @override
   ConsumerState<EditItemHealthBottomSheet> createState() =>
@@ -79,7 +84,9 @@ class _EditItemHealthBottomSheetState
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const MonitoringHealthMedicinePaginatedBottomSheet(),
+      builder: (_) => MonitoringHealthMedicinePaginatedBottomSheet(
+        lockedUnit: widget.lockedUnit,
+      ),
     );
   }
 

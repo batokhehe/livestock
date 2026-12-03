@@ -135,7 +135,7 @@ class MonitoringApi {
     required int farmAreaId,
     required String uom,
     required int totalAnimal,
-    required int totalFeed,
+    required num totalFeed,
     required int totalCost,
     required List<Map<String, dynamic>> items,
     String status = 'confirmed',
@@ -268,6 +268,8 @@ class MonitoringApi {
       'farm_area_id': farmAreaId,
       'page': page,
       'per_page': perPage,
+      'sort_by': 'id',
+      'sort_dir': 'desc',
       if (search != null && search.isNotEmpty) 'search': search,
     };
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/core/data/model/farm_location_model.dart';
 import 'package:livestock/core/widgets/farm_location_paginated_bottom_sheet.dart';
 import 'package:livestock/features/receiving/presentation/notifier/receiving_list_notifier.dart';
@@ -112,23 +113,9 @@ class _ReceivingPageState extends ConsumerState<ReceivingPage> {
                   return SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Terjadi Error:",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(err.toString()),
-                        const SizedBox(height: 16),
-                        const Text(
-                          "Stacktrace:",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(stack.toString()),
-                      ],
+                    child: ErrorStateCard(
+                      error: err,
+                      onRetry: () => ref.invalidate(paginatedReceivingListProvider),
                     ),
                   );
                 },

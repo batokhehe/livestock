@@ -184,8 +184,8 @@ class _MonitoringInfoSection extends ConsumerWidget {
       subtitle: 'Kesehatan',
       title: employeeStr,
       description: "Pengobatan",
-      count: totalQty.toInt(),
-      total: totalQty.toInt(),
+      count: totalQty,
+      total: totalQty,
       status: ItemStatus.waiting,
       date: selectedDate ?? DateTime.now(),
       items: items,
@@ -213,9 +213,15 @@ class _FarmInfoSection extends ConsumerWidget {
       children: [
         CardWrapper(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(farm?.name ?? "-", style: AppTypography.smallBoldBlack),
+              Expanded(
+                child: Text(
+                  farm?.name ?? "-",
+                  style: AppTypography.smallBoldBlack,
+                ),
+              ),
+              const SizedBox(width: 12),
               Text(area?.name ?? "-", style: AppTypography.smallBoldRed),
             ],
           ),

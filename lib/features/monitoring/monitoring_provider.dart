@@ -81,7 +81,6 @@ final monitoringApiProvider = Provider((ref) {
   return MonitoringApi(dio);
 });
 
-
 final medicineMonitoringDetailProvider = FutureProvider.autoDispose
     .family<MedicineMonitoring, int>((ref, id) async {
       final api = ref.read(monitoringApiProvider);
@@ -123,13 +122,57 @@ final healthCheckAnimalSearchProvider = StateProvider.autoDispose<String>(
   (ref) => '',
 );
 
+Future<({int page, bool hasMore, BaseResponse<T> data})>
+executePaginatedLoadMore<T>({
+  required BaseResponse<T> current,
+  required int nextPage,
+  required int perPage,
+  required Future<BaseResponse<T>> Function(int page) fetchPage,
+}) async {
+  try {
+    final newData = await fetchPage(nextPage);
+    final combined = [...current.data, ...newData.data];
+    final total =
+        newData.totalRows ??
+        newData.total ??
+        current.totalRows ??
+        current.total;
+    final hasMore = BaseResponse.computeHasMore<T>(
+      accumulated: combined,
+      latestPage: newData.data,
+      total: total,
+      perPage: perPage,
+    );
+    return (
+      page: nextPage,
+      hasMore: hasMore,
+      data: BaseResponse<T>(
+        status: newData.status,
+        message: newData.message,
+        total: newData.total ?? current.total,
+        totalRows: newData.totalRows ?? current.totalRows,
+        data: combined,
+        hasMore: hasMore,
+      ),
+    );
+  } catch (e) {
+    return (
+      page: nextPage - 1,
+      hasMore: current.canLoadMore,
+      data: current.copyWith(loadMoreError: e.toString()),
+    );
+  }
+}
+
 class HealthCheckAnimalNotifier
     extends
         AutoDisposeFamilyAsyncNotifier<
           BaseResponse<AnimalProfile>,
           ({int? farmLocationId, int? farmAreaId})
         > {
+  static const int _perPage = 10;
   int _page = 1;
+  int _generation = 0;
   bool _loadingMore = false;
   bool _hasMore = true;
 
@@ -137,61 +180,76 @@ class HealthCheckAnimalNotifier
   Future<BaseResponse<AnimalProfile>> build(
     ({int? farmLocationId, int? farmAreaId}) arg,
   ) async {
+    _generation++;
     _page = 1;
+    _loadingMore = false;
     _hasMore = true;
     final search = ref.watch(healthCheckAnimalSearchProvider);
     final api = ref.read(monitoringApiProvider);
 
     if (arg.farmLocationId == null || arg.farmAreaId == null) {
-      return BaseResponse(status: 200, message: '', total: 0, data: []);
+      _hasMore = false;
+      return BaseResponse(
+        status: 200,
+        message: '',
+        total: 0,
+        data: [],
+        hasMore: false,
+      );
     }
 
-    return api.getHealthCheckAnimals(
+    final result = await api.getHealthCheckAnimals(
       farmLocationId: arg.farmLocationId!,
       farmAreaId: arg.farmAreaId!,
       page: _page,
-      perPage: 10,
+      perPage: _perPage,
       search: search.isEmpty ? null : search,
     );
+    _hasMore = BaseResponse.computeHasMore(
+      accumulated: result.data,
+      latestPage: result.data,
+      total: result.totalRows ?? result.total,
+      perPage: _perPage,
+    );
+    return result.copyWith(hasMore: _hasMore);
   }
 
   Future<void> loadMore() async {
-    if (!_hasMore || _loadingMore) return;
+    if (!_hasMore || _loadingMore || state.isLoading) return;
     final current = state.value;
     if (current == null) return;
-
-    final total = current.total ?? 0;
-    if (current.data.length >= total) return;
+    if (arg.farmLocationId == null || arg.farmAreaId == null) return;
 
     _loadingMore = true;
-    _page++;
+    final gen = _generation;
+    if (current.loadMoreError != null) {
+      state = AsyncData(current.copyWith(clearLoadMoreError: true));
+    }
 
     final search = ref.read(healthCheckAnimalSearchProvider);
     final api = ref.read(monitoringApiProvider);
 
     try {
-      final result = await api.getHealthCheckAnimals(
-        farmLocationId: arg.farmLocationId!,
-        farmAreaId: arg.farmAreaId!,
-        page: _page,
-        perPage: 10,
-        search: search.isEmpty ? null : search,
-      );
-
-      _hasMore = result.data.isNotEmpty;
-      state = AsyncData(
-        BaseResponse(
-          status: result.status,
-          message: result.message,
-          total: result.total,
-          data: [...current.data, ...result.data],
+      final outcome = await executePaginatedLoadMore(
+        current: current,
+        nextPage: _page + 1,
+        perPage: _perPage,
+        fetchPage: (page) => api.getHealthCheckAnimals(
+          farmLocationId: arg.farmLocationId!,
+          farmAreaId: arg.farmAreaId!,
+          page: page,
+          perPage: _perPage,
+          search: search.isEmpty ? null : search,
         ),
       );
-    } catch (e, st) {
-      _page--;
-      state = AsyncError(e, st);
+      if (gen != _generation) return;
+      _page = outcome.page;
+      _hasMore = outcome.hasMore;
+      state = AsyncData(outcome.data);
     } finally {
-      _loadingMore = false;
+      if (gen == _generation) {
+        _loadingMore = false;
+      }
     }
   }
 }
@@ -205,54 +263,68 @@ final paginatedHealthCheckAnimalProvider = AsyncNotifierProvider.autoDispose
 
 class AnimalHealthCheckListNotifier
     extends AutoDisposeAsyncNotifier<BaseResponse<AnimalHealthCheck>> {
+  static const int _perPage = 10;
   int _page = 1;
+  int _generation = 0;
   bool _loadingMore = false;
+  bool _hasMore = true;
 
   @override
   Future<BaseResponse<AnimalHealthCheck>> build() async {
+    _generation++;
     _page = 1;
+    _loadingMore = false;
+    _hasMore = true;
     final api = ref.read(monitoringApiProvider);
     final search = ref.watch(healthMonitoringSearchProvider);
 
-    return api.getAnimalHealthCheck(
+    final result = await api.getAnimalHealthCheck(
       page: _page,
-      perPage: 10,
+      perPage: _perPage,
       search: search.isEmpty ? null : search,
     );
+    _hasMore = BaseResponse.computeHasMore(
+      accumulated: result.data,
+      latestPage: result.data,
+      total: result.totalRows ?? result.total,
+      perPage: _perPage,
+    );
+    return result.copyWith(hasMore: _hasMore);
   }
 
   Future<void> loadMore() async {
+    if (!_hasMore || _loadingMore || state.isLoading) return;
     final current = state.value;
-    if (current == null || _loadingMore) return;
-
-    final total = current.total ?? 0;
-    if (current.data.length >= total) return;
+    if (current == null) return;
 
     _loadingMore = true;
-    _page++;
+    final gen = _generation;
+    if (current.loadMoreError != null) {
+      state = AsyncData(current.copyWith(clearLoadMoreError: true));
+    }
 
     final api = ref.read(monitoringApiProvider);
     final search = ref.read(healthMonitoringSearchProvider);
 
     try {
-      final result = await api.getAnimalHealthCheck(
-        page: _page,
-        perPage: 10,
-        search: search.isEmpty ? null : search,
-      );
-
-      state = AsyncData(
-        BaseResponse(
-          status: result.status,
-          message: result.message,
-          total: result.total,
-          data: [...current.data, ...result.data],
+      final outcome = await executePaginatedLoadMore(
+        current: current,
+        nextPage: _page + 1,
+        perPage: _perPage,
+        fetchPage: (page) => api.getAnimalHealthCheck(
+          page: page,
+          perPage: _perPage,
+          search: search.isEmpty ? null : search,
         ),
       );
-    } catch (e, st) {
-      state = AsyncError(e, st);
+      if (gen != _generation) return;
+      _page = outcome.page;
+      _hasMore = outcome.hasMore;
+      state = AsyncData(outcome.data);
     } finally {
-      _loadingMore = false;
+      if (gen == _generation) {
+        _loadingMore = false;
+      }
     }
   }
 }
@@ -271,13 +343,26 @@ final animalHealthCheckDetailProvider = FutureProvider.autoDispose
 
 class MonitoringFeedStockNotifier
     extends AutoDisposeAsyncNotifier<BaseResponse<MonitoringTypeItemModel>> {
+  static const int _perPage = 15;
   int _page = 1;
-  final int _perPage = 15;
+  int _generation = 0;
+  bool _loadingMore = false;
   bool _hasMore = true;
 
   @override
   Future<BaseResponse<MonitoringTypeItemModel>> build() async {
-    return _fetchPage(1);
+    _generation++;
+    _page = 1;
+    _loadingMore = false;
+    _hasMore = true;
+    final result = await _fetchPage(1);
+    _hasMore = BaseResponse.computeHasMore(
+      accumulated: result.data,
+      latestPage: result.data,
+      total: result.totalRows ?? result.total,
+      perPage: _perPage,
+    );
+    return result.copyWith(hasMore: _hasMore);
   }
 
   Future<BaseResponse<MonitoringTypeItemModel>> _fetchPage(int page) async {
@@ -292,6 +377,8 @@ class MonitoringFeedStockNotifier
         'farm_area_id': areaId,
         'page': page,
         'per_page': _perPage,
+        'sort_by': 'item_name',
+        'sort_dir': 'asc',
       }..removeWhere((k, v) => v == null),
     );
 
@@ -302,28 +389,31 @@ class MonitoringFeedStockNotifier
   }
 
   Future<void> loadMore() async {
-    if (!_hasMore || state.isLoading || state.hasError) return;
-
+    if (!_hasMore || _loadingMore || state.isLoading) return;
     final currentData = state.value;
     if (currentData == null) return;
 
-    _page++;
-    // state = const AsyncValue.loading();
+    _loadingMore = true;
+    final gen = _generation;
+    if (currentData.loadMoreError != null) {
+      state = AsyncData(currentData.copyWith(clearLoadMoreError: true));
+    }
+
     try {
-      final newData = await _fetchPage(_page);
-      _hasMore = newData.data.isNotEmpty;
-      state = AsyncValue.data(
-        BaseResponse(
-          status: newData.status,
-          message: newData.message,
-          total: newData.total,
-          totalRows: newData.totalRows,
-          data: [...currentData.data, ...newData.data],
-        ),
+      final outcome = await executePaginatedLoadMore(
+        current: currentData,
+        nextPage: _page + 1,
+        perPage: _perPage,
+        fetchPage: _fetchPage,
       );
-    } catch (e, stack) {
-      _page--;
-      state = AsyncValue.error(e, stack);
+      if (gen != _generation) return;
+      _page = outcome.page;
+      _hasMore = outcome.hasMore;
+      state = AsyncData(outcome.data);
+    } finally {
+      if (gen == _generation) {
+        _loadingMore = false;
+      }
     }
   }
 }
@@ -336,13 +426,26 @@ final paginatedMonitoringFeedStockProvider =
 
 class MonitoringMedicineStockNotifier
     extends AutoDisposeAsyncNotifier<BaseResponse<MonitoringTypeItemModel>> {
+  static const int _perPage = 15;
   int _page = 1;
-  final int _perPage = 15;
+  int _generation = 0;
+  bool _loadingMore = false;
   bool _hasMore = true;
 
   @override
   Future<BaseResponse<MonitoringTypeItemModel>> build() async {
-    return _fetchPage(1);
+    _generation++;
+    _page = 1;
+    _loadingMore = false;
+    _hasMore = true;
+    final result = await _fetchPage(1);
+    _hasMore = BaseResponse.computeHasMore(
+      accumulated: result.data,
+      latestPage: result.data,
+      total: result.totalRows ?? result.total,
+      perPage: _perPage,
+    );
+    return result.copyWith(hasMore: _hasMore);
   }
 
   Future<BaseResponse<MonitoringTypeItemModel>> _fetchPage(int page) async {
@@ -355,6 +458,8 @@ class MonitoringMedicineStockNotifier
         'farm_location_id': farmId,
         'page': page,
         'per_page': _perPage,
+        'sort_by': 'item_name',
+        'sort_dir': 'asc',
       }..removeWhere((k, v) => v == null),
     );
 
@@ -365,27 +470,31 @@ class MonitoringMedicineStockNotifier
   }
 
   Future<void> loadMore() async {
-    if (!_hasMore || state.isLoading || state.hasError) return;
-
+    if (!_hasMore || _loadingMore || state.isLoading) return;
     final currentData = state.value;
     if (currentData == null) return;
 
-    _page++;
+    _loadingMore = true;
+    final gen = _generation;
+    if (currentData.loadMoreError != null) {
+      state = AsyncData(currentData.copyWith(clearLoadMoreError: true));
+    }
+
     try {
-      final newData = await _fetchPage(_page);
-      _hasMore = newData.data.isNotEmpty;
-      state = AsyncValue.data(
-        BaseResponse(
-          status: newData.status,
-          message: newData.message,
-          total: newData.total,
-          totalRows: newData.totalRows,
-          data: [...currentData.data, ...newData.data],
-        ),
+      final outcome = await executePaginatedLoadMore(
+        current: currentData,
+        nextPage: _page + 1,
+        perPage: _perPage,
+        fetchPage: _fetchPage,
       );
-    } catch (e, stack) {
-      _page--;
-      state = AsyncValue.error(e, stack);
+      if (gen != _generation) return;
+      _page = outcome.page;
+      _hasMore = outcome.hasMore;
+      state = AsyncData(outcome.data);
+    } finally {
+      if (gen == _generation) {
+        _loadingMore = false;
+      }
     }
   }
 }
@@ -398,13 +507,26 @@ final paginatedMonitoringMedicineStockProvider =
 
 class AnimalHealthCheckMedicinesNotifier
     extends AutoDisposeAsyncNotifier<BaseResponse<MonitoringTypeItemModel>> {
+  static const int _perPage = 15;
   int _page = 1;
-  final int _perPage = 15;
+  int _generation = 0;
+  bool _loadingMore = false;
   bool _hasMore = true;
 
   @override
   Future<BaseResponse<MonitoringTypeItemModel>> build() async {
-    return _fetchPage(1);
+    _generation++;
+    _page = 1;
+    _loadingMore = false;
+    _hasMore = true;
+    final result = await _fetchPage(1);
+    _hasMore = BaseResponse.computeHasMore(
+      accumulated: result.data,
+      latestPage: result.data,
+      total: result.totalRows ?? result.total,
+      perPage: _perPage,
+    );
+    return result.copyWith(hasMore: _hasMore);
   }
 
   Future<BaseResponse<MonitoringTypeItemModel>> _fetchPage(int page) async {
@@ -412,7 +534,12 @@ class AnimalHealthCheckMedicinesNotifier
 
     final res = await dio.get(
       '/monitoring/animal-health-check/medicines',
-      queryParameters: {'page': page, 'per_page': _perPage},
+      queryParameters: {
+        'page': page,
+        'per_page': _perPage,
+        'sort_by': 'item_name',
+        'sort_dir': 'asc',
+      },
     );
 
     return BaseResponse<MonitoringTypeItemModel>.fromJson(
@@ -422,27 +549,31 @@ class AnimalHealthCheckMedicinesNotifier
   }
 
   Future<void> loadMore() async {
-    if (!_hasMore || state.isLoading || state.hasError) return;
-
+    if (!_hasMore || _loadingMore || state.isLoading) return;
     final currentData = state.value;
     if (currentData == null) return;
 
-    _page++;
+    _loadingMore = true;
+    final gen = _generation;
+    if (currentData.loadMoreError != null) {
+      state = AsyncData(currentData.copyWith(clearLoadMoreError: true));
+    }
+
     try {
-      final newData = await _fetchPage(_page);
-      _hasMore = newData.data.isNotEmpty;
-      state = AsyncValue.data(
-        BaseResponse(
-          status: newData.status,
-          message: newData.message,
-          total: newData.total,
-          totalRows: newData.totalRows,
-          data: [...currentData.data, ...newData.data],
-        ),
+      final outcome = await executePaginatedLoadMore(
+        current: currentData,
+        nextPage: _page + 1,
+        perPage: _perPage,
+        fetchPage: _fetchPage,
       );
-    } catch (e, stack) {
-      _page--;
-      state = AsyncValue.error(e, stack);
+      if (gen != _generation) return;
+      _page = outcome.page;
+      _hasMore = outcome.hasMore;
+      state = AsyncData(outcome.data);
+    } finally {
+      if (gen == _generation) {
+        _loadingMore = false;
+      }
     }
   }
 }

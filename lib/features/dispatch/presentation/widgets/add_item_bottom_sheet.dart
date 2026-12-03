@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livestock/app/providers.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/widgets/search_bar_card.dart';
 
@@ -44,7 +45,7 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(
         child: Text(
-          "Gagal memuat data penjualan\n$error",
+          "Gagal memuat data penjualan\n${ErrorParser.message(error)}",
           textAlign: TextAlign.center,
           style: AppTypography.smallNormalGrey,
         ),

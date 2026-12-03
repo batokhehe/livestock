@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/features/dashboard/presentation/views/dashboard_page.dart';
 import 'package:livestock/features/notification/presentation/views/notification_page.dart';
@@ -54,7 +55,7 @@ class MainPageState extends ConsumerState<MainPage> {
       ),
       error: (e, s) => Scaffold(
         backgroundColor: AppColors.baseBackground,
-        body: Center(child: Text("Error: $e")),
+        body: Center(child: Text(ErrorParser.message(e))),
       ),
       data: (user) {
         return Scaffold(
@@ -119,7 +120,7 @@ class _CustomBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const enabledIndices = {0, 3};
+    const enabledIndices = {0, 1, 3};
     final List<Widget> items = List.generate(_navItems.length, (index) {
       final item = _navItems[index];
       final isEnabled = enabledIndices.contains(item.pageIndex);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -111,17 +112,12 @@ class _ProductPage extends ConsumerState<ProductPage> {
       body: dataAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text("Error: $error", textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                onPressed: () => ref.invalidate(productDataProvider),
-                icon: const Icon(Icons.refresh),
-                label: const Text("Coba Lagi"),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: ErrorStateCard(
+              error: error,
+              onRetry: () => ref.invalidate(productDataProvider),
+            ),
           ),
         ),
         data: (data) {
@@ -545,6 +541,8 @@ class _ProductPage extends ConsumerState<ProductPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _filterRow(),
+        const SizedBox(height: 12),
         Expanded(
           child: classes.isEmpty
               ? Center(

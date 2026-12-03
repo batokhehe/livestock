@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livestock/core/data/model/feed_medicine_model.dart';
 import 'package:livestock/core/widgets/feed_medicine_bottom_sheet.dart';
 import 'package:livestock/features/purchase_order/data/model/purchase_order_item_request_model.dart';
+import 'package:livestock/features/purchase_order/purchase_order_provider.dart';
 
 import '../../../../core/helpers/utils.dart';
 import '../../../../core/theme/AppColors.dart';
@@ -119,6 +120,21 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheetFeed> {
                           icon: AppImages.icProduct,
                           isMandatoryField: true,
                           onTap: () async {
+                            final form = ref.read(purchaseOrderFormProvider);
+                            final rawType =
+                                (form.feedType ??
+                                        form.supplier?.tipePemasok ??
+                                        '')
+                                    .trim()
+                                    .toLowerCase();
+                            final String? feedType = rawType == 'pakan'
+                                ? 'pakan'
+                                : (rawType == 'obat' ? 'obat' : null);
+                            final String? unsupportedMessage =
+                                (rawType.isNotEmpty && feedType == null)
+                                    ? 'Pemasok yang dipilih tidak menyediakan Pakan/Obat'
+                                    : null;
+
                             final result =
                                 await showModalBottomSheet<FeedMedicine>(
                               context: context,
@@ -128,7 +144,11 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheetFeed> {
                                   top: Radius.circular(20),
                                 ),
                               ),
-                              builder: (_) => const FeedMedicineBottomSheet(),
+                              builder: (_) => FeedMedicineBottomSheet(
+                                initialSelectedId: selectedFeed?.id,
+                                feedType: feedType,
+                                unsupportedMessage: unsupportedMessage,
+                              ),
                             );
 
                             if (result != null) {
@@ -177,7 +197,7 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheetFeed> {
                           onChanged: (_) => setState(() {}),
                         ),
                         TextFields(
-                          label: "Harga Beli",
+                          label: "Harga Beli Satuan",
                           hint: "0",
                           isMandatoryField: true,
                           prefixText: 'Rp ',
@@ -240,7 +260,7 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheetFeed> {
                       if (priceCtrl.text.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("Harga Beli wajib diisi"),
+                            content: Text("Harga Beli Satuan wajib diisi"),
                           ),
                         );
                         return;

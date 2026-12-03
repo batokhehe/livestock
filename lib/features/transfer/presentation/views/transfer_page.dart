@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/widgets/error_state_card.dart';
 import 'package:livestock/app/providers.dart';
 import 'package:livestock/core/constant/enum.dart';
 import 'package:livestock/core/data/model/filter_chip_item_model.dart';
@@ -13,7 +14,6 @@ import 'package:livestock/core/theme/AppTypography.dart';
 import '../../transfer_provider.dart';
 import '../../data/model/transfer_list_model.dart';
 import '../widgets/transfer_date_group_card.dart';
-import '../widgets/transfer_type_bottom_sheet.dart';
 
 class TransferPage extends ConsumerStatefulWidget {
   const TransferPage({super.key});
@@ -115,30 +115,18 @@ class _TransferPageState extends ConsumerState<TransferPage> {
                   return SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Terjadi Error:",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(err.toString()),
-                        const SizedBox(height: 16),
-                        const Text(
-                          "Stacktrace:",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(stack.toString()),
-                      ],
+                    child: ErrorStateCard(
+                      error: err,
+                      onRetry: () => ref.invalidate(paginatedTransferListProvider),
                     ),
                   );
                 },
                 data: (response) {
                   final list = response.data;
                   final total = response.total ?? response.totalRows ?? 0;
-                  final hasMore = list.length < total;
+                  final hasMore = total > 0
+                      ? list.length < total
+                      : (list.isNotEmpty && list.length % 10 == 0);
 
                   return _TransferList(
                     list: list,
@@ -152,12 +140,12 @@ class _TransferPageState extends ConsumerState<TransferPage> {
           BottomButton(
             text: 'Tambah Pemindahan',
             onPressed: () {
-              showModalBottomSheet(
-                context: context,
-                backgroundColor: Colors.transparent,
-                isScrollControlled: false,
-                builder: (_) => const TransferTypeBottomSheet(),
-              );
+              final filter = ref.read(itemFilterProvider);
+              if (filter == ItemFilter.feed) {
+                context.push('/transfer/stock-add-step-1');
+              } else {
+                context.push('/transfer/add-step-1');
+              }
             },
           ),
         ],

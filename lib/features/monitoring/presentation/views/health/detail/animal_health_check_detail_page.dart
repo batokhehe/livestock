@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppImages.dart';
@@ -40,7 +41,7 @@ class AnimalHealthCheckDetailPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Gagal memuat detail Monitoring\n$err',
+                  'Gagal memuat detail Monitoring\n${ErrorParser.message(err)}',
                   textAlign: TextAlign.center,
                   style: AppTypography.smallNormalGrey,
                 ),
@@ -103,7 +104,7 @@ class AnimalHealthCheckDetailPage extends ConsumerWidget {
               ...data.details.map((item) {
                 return _rowSummary(
                   item.feedMedicine?.name ?? "-",
-                  "Rp ${formatPrice(item.total.toInt())}",
+                  "Rp ${formatPrice(item.total)}",
                 );
               }),
               const SizedBox(height: 4),
@@ -115,7 +116,7 @@ class AnimalHealthCheckDetailPage extends ConsumerWidget {
               const SizedBox(height: 12),
               _rowSummary(
                 "Total Keseluruhan",
-                "Rp ${formatPrice(data.totalCost.toInt())}",
+                "Rp ${formatPrice(data.totalCost)}",
                 isTotal: true,
               ),
             ],
@@ -349,9 +350,15 @@ class _FarmInfoSection extends StatelessWidget {
       children: [
         CardWrapper(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(data.farmLocationName, style: AppTypography.smallBoldBlack),
+              Expanded(
+                child: Text(
+                  data.farmLocationName,
+                  style: AppTypography.smallBoldBlack,
+                ),
+              ),
+              const SizedBox(width: 12),
               Text(data.farmAreaName, style: AppTypography.smallBoldRed),
             ],
           ),

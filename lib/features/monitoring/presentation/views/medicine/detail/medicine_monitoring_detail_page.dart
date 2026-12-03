@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppImages.dart';
@@ -41,7 +42,7 @@ class MedicineMonitoringDetailPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Gagal memuat detail Monitoring\n$err',
+                  'Gagal memuat detail Monitoring\n${ErrorParser.message(err)}',
                   textAlign: TextAlign.center,
                   style: AppTypography.smallNormalGrey,
                 ),
@@ -332,9 +333,15 @@ class _FarmInfoSection extends StatelessWidget {
       children: [
         CardWrapper(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(data.farmLocationName, style: AppTypography.smallBoldBlack),
+              Expanded(
+                child: Text(
+                  data.farmLocationName,
+                  style: AppTypography.smallBoldBlack,
+                ),
+              ),
+              const SizedBox(width: 12),
               Text(data.farmAreaName, style: AppTypography.smallBoldRed),
             ],
           ),
@@ -348,26 +355,26 @@ class _FarmInfoSection extends StatelessWidget {
                 subtitle: "Hewan Terpantau",
                 image: AppImages.icProduct,
               ),
-              const SizedBox(height: 8),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.fieldBorder,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "satuan per hewan",
-                    style: AppTypography.smallNormalBlack,
-                  ),
-                  Text(
-                    "$unitPerAnimalStr Unit",
-                    style: AppTypography.smallBoldBlack,
-                  ),
-                ],
-              ),
+              // const SizedBox(height: 8),
+              // const Divider(
+              //   height: 1,
+              //   thickness: 1,
+              //   color: AppColors.fieldBorder,
+              // ),
+              // const SizedBox(height: 8),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     const Text(
+              //       "satuan per hewan",
+              //       style: AppTypography.smallNormalBlack,
+              //     ),
+              //     Text(
+              //       "$unitPerAnimalStr Unit",
+              //       style: AppTypography.smallBoldBlack,
+              //     ),
+              //   ],
+              // ),
             ],
           ),
         ),

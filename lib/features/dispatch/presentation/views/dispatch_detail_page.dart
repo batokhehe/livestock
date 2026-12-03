@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppImages.dart';
 import 'package:livestock/core/widgets/item_double_card.dart';
@@ -38,14 +39,12 @@ class DispatchDetailPage extends ConsumerWidget {
       ),
       body: detailAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Error: $e")),
+        error: (e, _) => Center(child: Text(ErrorParser.message(e))),
         data: (detail) {
           return Scaffold(
             backgroundColor: AppColors.greyBg,
             body: _body(context, detail),
-            bottomNavigationBar:
-                (detail.dispatchStatus == 'delivered' ||
-                    detail.dispatchStatus == 'in_transit')
+            bottomNavigationBar: (detail.dispatchStatus == 'delivered')
                 ? null
                 : Padding(
                     padding: const EdgeInsets.all(16),
@@ -97,11 +96,13 @@ class DispatchDetailPage extends ConsumerWidget {
           _infoItem(items),
           const SizedBox(height: 12),
           _summaryCard(
-            totalItem: items.length,
-            deliveryFee: double.parse(detail.shippingCostTotal),
-            downPayment: double.parse(detail.downPayment),
-            additionalFee: double.parse(detail.additionalCost),
-            total: double.parse(detail.shippingCostTotal),
+            totalItem: detail.computedTotalQuantity > 0
+                ? detail.computedTotalQuantity
+                : items.length,
+            deliveryFee: double.tryParse(detail.shippingCostTotal) ?? 0,
+            downPayment: double.tryParse(detail.downPayment) ?? 0,
+            additionalFee: double.tryParse(detail.additionalCost) ?? 0,
+            total: detail.remainingPayment,
           ),
         ],
       ),

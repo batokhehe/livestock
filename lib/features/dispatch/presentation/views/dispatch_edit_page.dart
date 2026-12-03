@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:go_router/go_router.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppImages.dart';
@@ -94,7 +95,7 @@ class _DispatchEditPageState extends ConsumerState<DispatchEditPage> {
           return _body(context, detail);
         },
         loading: () => const CircularProgressIndicator(),
-        error: (e, _) => Text("Error: $e"),
+        error: (e, _) => Center(child: Text(ErrorParser.message(e))),
       ),
       bottomNavigationBar: Consumer(
         builder: (context, ref, _) {
@@ -141,7 +142,8 @@ class _DispatchEditPageState extends ConsumerState<DispatchEditPage> {
 
                             SuccessNotification.show(
                               title: "Pengiriman Berhasil",
-                              subtitle: "Perubahan data pengiriman berhasil disimpan",
+                              subtitle:
+                                  "Perubahan data pengiriman berhasil disimpan",
                             );
 
                             context.go('/dispatch');

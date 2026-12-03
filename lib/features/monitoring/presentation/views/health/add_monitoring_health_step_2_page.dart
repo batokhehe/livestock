@@ -24,11 +24,14 @@ class AddMonitoringHealthStep2Page extends ConsumerStatefulWidget {
 class _AddMonitoringHealthStep2PageState
     extends ConsumerState<AddMonitoringHealthStep2Page> {
   void _openAddItemSheet() async {
+    final lockedUnit = resolveLockedMonitoringUnit(
+      ref.read(addedMonitoringHealthItemsProvider),
+    );
     final result = await showModalBottomSheet<MonitoringItem>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const AddItemHealthBottomSheet(),
+      builder: (_) => AddItemHealthBottomSheet(lockedUnit: lockedUnit),
     );
 
     if (result != null) {
@@ -39,11 +42,18 @@ class _AddMonitoringHealthStep2PageState
   }
 
   void _openEditItemSheet(int index, MonitoringItem item) async {
+    final lockedUnit = resolveLockedMonitoringUnit(
+      ref.read(addedMonitoringHealthItemsProvider),
+      editingItem: item,
+    );
     final result = await showModalBottomSheet<MonitoringItem>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditItemHealthBottomSheet(itemToEdit: item),
+      builder: (_) => EditItemHealthBottomSheet(
+        itemToEdit: item,
+        lockedUnit: lockedUnit,
+      ),
     );
 
     if (result != null) {

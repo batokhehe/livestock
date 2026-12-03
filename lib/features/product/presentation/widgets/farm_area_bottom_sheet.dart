@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import '../../../../app/providers.dart';
 import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppTypography.dart';
@@ -19,7 +20,8 @@ class _FarmAreaBottomSheetState extends ConsumerState<FarmAreaBottomSheet> {
     super.initState();
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-        ref.read(paginatedFarmAreaProvider.notifier).loadMore();
+        final farmLocationId = ref.read(animalFarmLocationIdProvider);
+        ref.read(paginatedFarmAreaProvider(farmLocationId).notifier).loadMore();
       }
     });
   }
@@ -32,7 +34,8 @@ class _FarmAreaBottomSheetState extends ConsumerState<FarmAreaBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final asyncData = ref.watch(paginatedFarmAreaProvider);
+    final farmLocationId = ref.watch(animalFarmLocationIdProvider);
+    final asyncData = ref.watch(paginatedFarmAreaProvider(farmLocationId));
     final selectedId = ref.watch(animalFarmAreaIdProvider);
 
     return Container(
@@ -100,7 +103,7 @@ class _FarmAreaBottomSheetState extends ConsumerState<FarmAreaBottomSheet> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text(e.toString())),
+              error: (e, _) => Center(child: Text(ErrorParser.message(e))),
             ),
           ),
           const SizedBox(height: 20),

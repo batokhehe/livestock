@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppColors.dart';
 import 'package:livestock/core/theme/AppImages.dart';
@@ -34,7 +35,7 @@ class ReceivingDetailPage extends ConsumerWidget {
       ),
       body: asyncDetail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(e.toString())),
+        error: (e, _) => Center(child: Text(ErrorParser.message(e))),
         data: (data) {
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -144,6 +145,7 @@ class ReceivingDetailPage extends ConsumerWidget {
                   isVaccinated: e.isVaccinated,
                   vaccineDate: e.vaccineDate,
                   gender: e.gender,
+                  purchQty: e.quantity,
                   qty: e.quantity,
                   unitPrice: '',
                   amountRemainder: 0,

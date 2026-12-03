@@ -34,6 +34,39 @@ extension PurchaseOrderTabX on PurchaseOrderTab {
         return 'Peralatan';
     }
   }
+
+  String get readPermission {
+    switch (this) {
+      case PurchaseOrderTab.animal:
+        return 'purchorders-animal-read';
+      case PurchaseOrderTab.feed:
+        return 'purchorders-feed-medicine-read';
+      case PurchaseOrderTab.equipment:
+        return 'purchorders-equipment-read';
+    }
+  }
+
+  String get createPermission {
+    switch (this) {
+      case PurchaseOrderTab.animal:
+        return 'purchorders-animal-create';
+      case PurchaseOrderTab.feed:
+        return 'purchorders-feed-medicine-create';
+      case PurchaseOrderTab.equipment:
+        return 'purchorders-equipment-create';
+    }
+  }
+
+  String get updatePermission {
+    switch (this) {
+      case PurchaseOrderTab.animal:
+        return 'purchorders-animal-update';
+      case PurchaseOrderTab.feed:
+        return 'purchorders-feed-medicine-update';
+      case PurchaseOrderTab.equipment:
+        return 'purchorders-equipment-update';
+    }
+  }
 }
 
 final purchaseOrderSearchProvider = StateProvider.autoDispose<String>((ref) => '');
@@ -151,8 +184,27 @@ class PurchaseOrderFormNotifier extends StateNotifier<PurchaseOrderRequest> {
     state = state.copyWith(purchaseItemType: value);
   }
 
+  void setFeedType(String value) {
+    if (state.feedType == value) return;
+    state = state.copyWith(
+      feedType: value,
+      clearSupplier: true,
+      items: [],
+    );
+  }
+
   void setSupplier(Supplier value) {
-    state = state.copyWith(supplier: value, supplierAddress: value.address);
+    final prevType = state.supplier?.tipePemasok.trim().toLowerCase();
+    final nextType = value.tipePemasok.trim().toLowerCase();
+    final shouldClearItems =
+        prevType != null &&
+        prevType != nextType &&
+        (state.items?.isNotEmpty ?? false);
+    state = state.copyWith(
+      supplier: value,
+      supplierAddress: value.address,
+      items: shouldClearItems ? [] : state.items,
+    );
   }
 
   void setSupplierAddress(String value) {
@@ -231,10 +283,15 @@ extension PurchaseOrderValidation on PurchaseOrderRequest {
         purchDate != null &&
         supplier != null &&
         supplierAddress != null &&
-        supplierAddress!.trim().isNotEmpty;
+        supplierAddress!.trim().isNotEmpty &&
+        farmLocation != null;
 
     if (purchaseItemType == 'animal') {
-      return isBasicFilled && animalGroup != null && farmLocation != null;
+      return isBasicFilled && animalGroup != null;
+    }
+
+    if (purchaseItemType == 'feed') {
+      return isBasicFilled && feedType != null && feedType!.isNotEmpty;
     }
 
     return isBasicFilled;

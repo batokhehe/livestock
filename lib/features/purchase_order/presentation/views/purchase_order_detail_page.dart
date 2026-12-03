@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/core/helpers/utils.dart';
 import 'package:livestock/core/theme/AppImages.dart';
 import 'package:livestock/core/widgets/section_card.dart';
@@ -44,7 +45,7 @@ class PurchaseOrderDetailPage extends ConsumerWidget {
       ),
       body: detailAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Error: $e")),
+        error: (e, _) => Center(child: Text(ErrorParser.message(e))),
         data: (data) {
           final items = data.details;
           final totalItem = items.fold<int>(
@@ -58,7 +59,8 @@ class PurchaseOrderDetailPage extends ConsumerWidget {
                 sum +
                 (item.purchPrice * (item.quantity > 0 ? item.quantity : 1)),
           );
-          final total = subtotal + (data.shippingCost);
+          final total =
+              subtotal + (data.shippingCost) + (data.additionalCost);
 
           return Stack(
             children: [
@@ -82,6 +84,7 @@ class PurchaseOrderDetailPage extends ConsumerWidget {
                         totalItem: totalItem,
                         subtotal: subtotal,
                         shippingCost: data.shippingCost,
+                        additionalCost: data.additionalCost,
                         total: total,
                         isAnimal: data.animalGroup != null,
                         amountRemainder: data.amountRemainder,
@@ -119,13 +122,19 @@ class PurchaseOrderDetailPage extends ConsumerWidget {
     }
 
     final user = ref.watch(userProvider).value;
-    final canCreateInvoice = (user?.hasPermission('invoices-create') ?? false) &&
+    final canCreateInvoice =
+        (user?.hasPermission('invoices-create') ?? false) &&
         data.amountRemainder > 0;
-    bool canUpdatePO = true;
+    final orderTab = data.animalGroup != null
+        ? PurchaseOrderTab.animal
+        : (data.feedType != null
+              ? PurchaseOrderTab.feed
+              : PurchaseOrderTab.equipment);
+    bool canUpdatePO = user?.hasPermission(orderTab.updatePermission) ?? false;
 
     // Validation: Hide edit button if already has invoices
     // EXCEPT if all invoices are canceled
-    if (invoices.isNotEmpty) {
+    if (canUpdatePO && invoices.isNotEmpty) {
       final allCanceled = invoices.every(
         (inv) => inv.paymentStatus == 'canceled',
       );
@@ -311,6 +320,7 @@ class PurchaseOrderDetailPage extends ConsumerWidget {
     required int totalItem,
     required double subtotal,
     required double shippingCost,
+    required double additionalCost,
     required double total,
     required bool isAnimal,
     required double amountRemainder,
@@ -326,6 +336,7 @@ class PurchaseOrderDetailPage extends ConsumerWidget {
             ),
             _rowSummary("Subtotal", formatPrice(subtotal)),
             _rowSummary("Biaya Pengiriman", formatPrice(shippingCost)),
+            _rowSummary("Biaya Lainnya", formatPrice(additionalCost)),
             _rowSummary("Total Keseluruhan", formatPrice(total), isBold: true),
             _rowSummary("Sisa Pembayaran", formatPrice(amountRemainder)),
           ],

@@ -30,7 +30,7 @@ class SubmitHealthMonitoringNotifier extends AutoDisposeAsyncNotifier<void> {
         farmLocationId: farm?.id ?? 0,
         farmAreaId: area?.id ?? 0,
         items: payload,
-        status: 'draft',
+        status: 'confirmed',
         notes: 'Monitoring kesehatan',
       );
 

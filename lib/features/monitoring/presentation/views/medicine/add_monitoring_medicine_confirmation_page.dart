@@ -195,8 +195,8 @@ class _MonitoringInfoSection extends ConsumerWidget {
       subtitle: 'Obat',
       title: employeeStr,
       description: "Monitoring Kesehatan",
-      count: totalQty.toInt(),
-      total: totalQty.toInt(),
+      count: totalQty,
+      total: totalQty,
       status: ItemStatus.waiting,
       date: selectedDate ?? DateTime.now(),
       items: items,
@@ -219,15 +219,27 @@ class _FarmInfoSection extends ConsumerWidget {
     final area = ref.watch(selectedMonitoringAreaProvider);
     final animalCountAsync = ref.watch(monitoringAnimalAvailableCountProvider);
     final animalCount = animalCountAsync.value ?? 0;
+    final items = ref.watch(addedMonitoringMedicineItemsProvider);
+    final totalQty = items.fold<double>(
+      0.0,
+      (sum, item) => sum + (item.quantity ?? 0.0),
+    );
+    final unitPerAnimalStr = formatUnitPerAnimal(totalQty, animalCount);
 
     return SectionCard(
       title: "Informasi Peternakan",
       children: [
         CardWrapper(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(farm?.name ?? "-", style: AppTypography.smallBoldBlack),
+              Expanded(
+                child: Text(
+                  farm?.name ?? "-",
+                  style: AppTypography.smallBoldBlack,
+                ),
+              ),
+              const SizedBox(width: 12),
               Text(area?.name ?? "-", style: AppTypography.smallBoldRed),
             ],
           ),
@@ -241,26 +253,26 @@ class _FarmInfoSection extends ConsumerWidget {
                 subtitle: "Hewan Tersedia",
                 image: AppImages.icProduct,
               ),
-              const SizedBox(height: 8),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.fieldBorder,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "satuan per hewan",
-                    style: AppTypography.smallNormalBlack,
-                  ),
-                  Text(
-                    "$animalCount Hewan",
-                    style: AppTypography.smallBoldBlack,
-                  ),
-                ],
-              ),
+              // const SizedBox(height: 8),
+              // const Divider(
+              //   height: 1,
+              //   thickness: 1,
+              //   color: AppColors.fieldBorder,
+              // ),
+              // const SizedBox(height: 8),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     const Text(
+              //       "satuan per hewan",
+              //       style: AppTypography.smallNormalBlack,
+              //     ),
+              //     Text(
+              //       "$unitPerAnimalStr Unit",
+              //       style: AppTypography.smallBoldBlack,
+              //     ),
+              //   ],
+              // ),
             ],
           ),
         ),

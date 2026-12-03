@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:livestock/core/errors/error_parser.dart';
 import 'package:livestock/features/receiving/presentation/widgets/poh_item_card.dart';
 import 'package:livestock/features/receiving/receiving_provider.dart';
 
@@ -96,7 +97,7 @@ class _SelectReceivingItemSheetState
             height: MediaQuery.of(context).size.height * 0.6,
             child: itemsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text("Error: ${e.toString()}")),
+              error: (e, _) => Center(child: Text(ErrorParser.message(e))),
               data: (res) {
                 final items = res.data;
                 final total = res.total ?? 0;

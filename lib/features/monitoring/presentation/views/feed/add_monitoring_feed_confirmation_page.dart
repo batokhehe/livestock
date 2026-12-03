@@ -113,7 +113,7 @@ class AddMonitoringFeedConfirmationPage extends ConsumerWidget {
               const SizedBox(height: 12),
               _rowSummary(
                 "Total Keseluruhan",
-                "Rp ${formatPrice(items.fold<int>(0, (sum, item) => sum + ((item.quantity ?? 0) * (item.price ?? 0)).toInt()))}",
+                "Rp ${formatPrice(items.fold<num>(0, (sum, item) => sum + ((item.quantity ?? 0) * (item.price ?? 0))))}",
                 isTotal: true,
               ),
             ],
@@ -154,6 +154,7 @@ class AddMonitoringFeedConfirmationPage extends ConsumerWidget {
 
     final satuan = ref.watch(monitoringFeedSatuanProvider);
     final qty = item.quantity ?? 0;
+    final qtyStr = qty % 1 == 0 ? qty.toInt().toString() : qty.toString();
     final ratio = availableCount > 0 ? (qty / availableCount) : 0.0;
     final ratioStr = ratio == ratio.toInt()
         ? ratio.toInt().toString()
@@ -205,7 +206,7 @@ class AddMonitoringFeedConfirmationPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "$qty ${satuan.isNotEmpty ? satuan : ''}".trim(),
+                    "$qtyStr ${satuan.isNotEmpty ? satuan : ''}".trim(),
                     style: AppTypography.smallBoldBlack,
                   ),
                   const Text("Kuantitas", style: AppTypography.smallNormalGrey),
@@ -271,9 +272,9 @@ class _MonitoringInfoSection extends ConsumerWidget {
         : "-";
 
     final items = ref.watch(addedMonitoringFeedItemsProvider);
-    final totalQty = items.fold<int>(
+    final totalQty = items.fold<num>(
       0,
-      (sum, item) => sum + (item.quantity ?? 0).toInt(),
+      (sum, item) => sum + (item.quantity ?? 0),
     );
 
     final monitoringItem = Monitoring(
@@ -305,15 +306,29 @@ class _FarmInfoSection extends ConsumerWidget {
     final area = ref.watch(selectedMonitoringAreaProvider);
     final animalCountAsync = ref.watch(monitoringAnimalAvailableCountProvider);
     final animalCount = animalCountAsync.value ?? 0;
+    final items = ref.watch(addedMonitoringFeedItemsProvider);
+    final totalQty = items.fold<double>(
+      0.0,
+      (sum, item) => sum + (item.quantity ?? 0.0),
+    );
+    final unitPerAnimalStr = formatUnitPerAnimal(totalQty, animalCount);
+    final rawSatuan = ref.watch(monitoringFeedSatuanProvider).trim();
+    final satuanLabel = rawSatuan.isNotEmpty ? rawSatuan : 'Unit';
 
     return SectionCard(
       title: "Informasi Peternakan",
       children: [
         CardWrapper(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(farm?.name ?? "-", style: AppTypography.smallBoldBlack),
+              Expanded(
+                child: Text(
+                  farm?.name ?? "-",
+                  style: AppTypography.smallBoldBlack,
+                ),
+              ),
+              const SizedBox(width: 12),
               Text(area?.name ?? "-", style: AppTypography.smallBoldRed),
             ],
           ),
@@ -342,7 +357,7 @@ class _FarmInfoSection extends ConsumerWidget {
                     style: AppTypography.smallNormalBlack,
                   ),
                   Text(
-                    "$animalCount Hewan",
+                    "$unitPerAnimalStr $satuanLabel",
                     style: AppTypography.smallBoldBlack,
                   ),
                 ],
@@ -420,18 +435,18 @@ class _NextButtonState extends ConsumerState<_NextButton> {
                           addedMonitoringFeedItemsProvider,
                         );
 
-                        int totalFeed = 0;
+                        num totalFeed = 0;
                         int totalCost = 0;
                         final payloadItems = <Map<String, dynamic>>[];
 
                         for (final item in items) {
                           final qty = item.quantity ?? 0;
                           final price = item.price ?? 0;
-                          totalFeed += qty.toInt();
-                          totalCost += (qty * price).toInt();
+                          totalFeed += qty;
+                          totalCost += (qty * price).round();
                           payloadItems.add({
                             "feed_medicine_code": item.code ?? "",
-                            "quantity": qty.toInt(),
+                            "quantity": qty % 1 == 0 ? qty.toInt() : qty,
                             "uom": item.unit ?? "",
                             "unit_price": price.toInt(),
                           });
