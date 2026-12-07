@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livestock/core/data/model/animal_group_model.dart';
 import 'package:livestock/core/data/model/farm_location_model.dart';
 import 'package:livestock/core/data/model/supplier_model.dart';
+import 'package:livestock/features/user/providers/user_provider.dart';
 
 import '../../core/network/dio_client.dart';
 import 'data/api/purchase_order_api.dart';
@@ -73,7 +74,13 @@ final purchaseOrderSearchProvider = StateProvider.autoDispose<String>((ref) => '
 
 final purchaseOrderTabProvider =
     StateProvider.autoDispose<PurchaseOrderTab>((ref) {
-      return PurchaseOrderTab.animal;
+      final user = ref.read(userProvider).value;
+      final allowedTabs = PurchaseOrderTab.values
+          .where((tab) => user?.hasPermission(tab.readPermission) ?? false)
+          .toList();
+      return allowedTabs.isNotEmpty
+          ? allowedTabs.first
+          : PurchaseOrderTab.animal;
     });
 
 final purchaseOrderApiProvider = Provider((ref) {
@@ -93,6 +100,7 @@ class PurchaseOrderListNotifier
   final int _perPage = 10;
   bool _hasMore = true;
   bool _isLoadingMore = false;
+  int _requestId = 0;
 
   PurchaseOrderListNotifier(this.ref) : super(const AsyncLoading()) {
     _init();
@@ -118,6 +126,20 @@ class PurchaseOrderListNotifier
 
     if (!_hasMore || _isLoadingMore) return;
 
+    final tab = ref.read(purchaseOrderTabProvider);
+    final user = ref.read(userProvider).value;
+    if (user != null && !user.hasPermission(tab.readPermission)) {
+      final hasAnyAllowed = PurchaseOrderTab.values.any(
+        (t) => user.hasPermission(t.readPermission),
+      );
+      if (hasAnyAllowed) {
+        // Tab is about to switch to the first permitted tab; skip unauthorized fetch.
+        return;
+      }
+    }
+
+    final requestId = ++_requestId;
+
     if (_page > 1) {
       _isLoadingMore = true;
       state = AsyncData(state.value ?? []);
@@ -127,7 +149,6 @@ class PurchaseOrderListNotifier
 
     try {
       final api = ref.read(purchaseOrderApiProvider);
-      final tab = ref.read(purchaseOrderTabProvider);
       final search = ref.read(purchaseOrderSearchProvider);
 
       final items = await api.getPurchaseOrder(
@@ -136,6 +157,8 @@ class PurchaseOrderListNotifier
         page: _page,
         perPage: _perPage,
       );
+
+      if (!mounted || requestId != _requestId) return;
 
       if (isRefresh) {
         state = AsyncData(items);
@@ -147,9 +170,12 @@ class PurchaseOrderListNotifier
       _hasMore = items.length == _perPage;
       _page++;
     } catch (e, st) {
+      if (!mounted || requestId != _requestId) return;
       state = AsyncError(e, st);
     } finally {
-      _isLoadingMore = false;
+      if (requestId == _requestId) {
+        _isLoadingMore = false;
+      }
     }
   }
 

@@ -6,7 +6,16 @@ import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppTypography.dart';
 
 class FarmAreaBottomSheet extends ConsumerStatefulWidget {
-  const FarmAreaBottomSheet({super.key});
+  final int? farmLocationIdOverride;
+  final int? selectedAreaIdOverride;
+  final ValueChanged<int?>? onSelected;
+
+  const FarmAreaBottomSheet({
+    super.key,
+    this.farmLocationIdOverride,
+    this.selectedAreaIdOverride,
+    this.onSelected,
+  });
 
   @override
   ConsumerState<FarmAreaBottomSheet> createState() => _FarmAreaBottomSheetState();
@@ -20,7 +29,8 @@ class _FarmAreaBottomSheetState extends ConsumerState<FarmAreaBottomSheet> {
     super.initState();
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-        final farmLocationId = ref.read(animalFarmLocationIdProvider);
+        final farmLocationId =
+            widget.farmLocationIdOverride ?? ref.read(animalFarmLocationIdProvider);
         ref.read(paginatedFarmAreaProvider(farmLocationId).notifier).loadMore();
       }
     });
@@ -34,9 +44,12 @@ class _FarmAreaBottomSheetState extends ConsumerState<FarmAreaBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final farmLocationId = ref.watch(animalFarmLocationIdProvider);
+    final farmLocationId =
+        widget.farmLocationIdOverride ?? ref.watch(animalFarmLocationIdProvider);
     final asyncData = ref.watch(paginatedFarmAreaProvider(farmLocationId));
-    final selectedId = ref.watch(animalFarmAreaIdProvider);
+    final selectedId = widget.onSelected != null
+        ? widget.selectedAreaIdOverride
+        : ref.watch(animalFarmAreaIdProvider);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.8,
@@ -76,7 +89,11 @@ class _FarmAreaBottomSheetState extends ConsumerState<FarmAreaBottomSheet> {
                         title: "Semua Area",
                         isSelected: selectedId == null,
                         onTap: () {
-                          ref.read(animalFarmAreaIdProvider.notifier).state = null;
+                          if (widget.onSelected != null) {
+                            widget.onSelected!(null);
+                          } else {
+                            ref.read(animalFarmAreaIdProvider.notifier).state = null;
+                          }
                           Navigator.pop(context);
                         },
                       );
@@ -95,7 +112,11 @@ class _FarmAreaBottomSheetState extends ConsumerState<FarmAreaBottomSheet> {
                       title: area.name,
                       isSelected: selectedId == area.id,
                       onTap: () {
-                        ref.read(animalFarmAreaIdProvider.notifier).state = area.id;
+                        if (widget.onSelected != null) {
+                          widget.onSelected!(area.id);
+                        } else {
+                          ref.read(animalFarmAreaIdProvider.notifier).state = area.id;
+                        }
                         Navigator.pop(context);
                       },
                     );

@@ -18,3 +18,18 @@
 - Penanganan Error & Tampilan Status Kosong (Home, Dashboard & Seluruh Modul)
   - Mengubah seluruh tampilan error jaringan/API (termasuk error `403` / tidak diizinkan) agar tidak menampilkan detail teknis `DioException` maupun *stacktrace*, melainkan pesan yang mudah dipahami serta card khusus **Akses Tidak Diizinkan** dengan tombol **Coba Lagi**.
   - Memperbarui tampilan status kosong untuk **"Belum ada transaksi"** di Home dan **"Belum ada penjualan terbaru"** di Dashboard menggunakan card informasi yang lebih rapi.
+
+- Pembelian – Pembaruan Hak Akses (Permission) Granular
+  - Menyesuaikan pengecekan hak akses modul Pembelian berdasarkan tipe (`Hewan`, `Pakan & Obat`, dan `Peralatan`) pada menu utama, tab daftar Pembelian, tombol **Tambah Pembelian**, serta tombol **Ubah Pembelian**.
+
+- Monitoring – Pembatasan Satuan & Tampilan Satuan Input
+  - Membatasi pemilihan item Pakan / Obat pada Monitoring (Pakan, Kesehatan, dan Pengobatan) agar hanya dapat memilih 1 jenis satuan yang sama dengan item yang sudah ditambahkan (item bersatuan berbeda otomatis dinonaktifkan disertai banner informasi).
+  - Menampilkan satuan yang diinputkan pada Step 1 untuk nilai *satuan per hewan* (halaman konfirmasi & detail Monitoring Pakan) serta pada Kuantitas & Rasio kuantitas di card Informasi Item halaman Detail Monitoring Pakan.
+
+- Profil Hewan (Animal Profile) – Ringkasan & Filter Lebih Rapi
+  - Menambahkan dua card ringkasan (**Total Sapi Tersisa** dan **Terjual**) di atas kolom pencarian yang juga dapat ditekan untuk memfilter daftar hewan secara langsung.
+  - Merapikan filter **Ketersediaan**, **Lokasi Peternakan**, dan **Area Peternakan** ke dalam *bottom sheet* filter melalui tombol filter di sebelah kolom pencarian.
+
+- Pembelian – Stabilitas Tab Peralatan
+  - Memperbaiki kendala pada akun yang hanya memiliki akses **Peralatan** yang terkadang sempat tersangkut di tampilan **Akses Tidak Diizinkan** saat halaman Pembelian pertama kali dibuka.
+

@@ -261,6 +261,44 @@ final productDataProvider =
       ProductNotifier.new,
     );
 
+final animalProfileSummaryProvider =
+    FutureProvider.autoDispose<({int availableCount, int soldCount})>((
+      ref,
+    ) async {
+      final useCase = ref.read(getMasterDataListUseCaseProvider);
+      final keyword = ref.watch(animalSearchProvider);
+      final status = ref.watch(animalStatusProvider);
+      final farmLocationId = ref.watch(animalFarmLocationIdProvider);
+      final farmAreaId = ref.watch(animalFarmAreaIdProvider);
+      final search = keyword.length >= 2 ? keyword : null;
+
+      final results = await Future.wait([
+        useCase.callAnimals(
+          search: search,
+          status: status.isNotEmpty ? status : null,
+          available: 'available',
+          farmLocationId: farmLocationId,
+          farmAreaId: farmAreaId,
+          page: 1,
+          perPage: 1,
+        ),
+        useCase.callAnimals(
+          search: search,
+          status: status.isNotEmpty ? status : null,
+          available: 'sold',
+          farmLocationId: farmLocationId,
+          farmAreaId: farmAreaId,
+          page: 1,
+          perPage: 1,
+        ),
+      ]);
+
+      return (
+        availableCount: results[0].total ?? 0,
+        soldCount: results[1].total ?? 0,
+      );
+    });
+
 final selectedAnimalClassPriceIdProvider = StateProvider<int?>((ref) => null);
 final animalListByClassProvider =
     FutureProvider.autoDispose<BaseResponse<AnimalProfile>>((ref) async {
