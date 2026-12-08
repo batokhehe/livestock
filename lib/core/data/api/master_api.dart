@@ -370,6 +370,25 @@ class MasterApi {
     );
   }
 
+  Future<void> updateAnimalProfile(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    final res = await dio.put(
+      '/master/animal-profile/$id',
+      data: payload,
+      options: Options(contentType: Headers.jsonContentType),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        response: res,
+        type: DioExceptionType.badResponse,
+      );
+    }
+  }
+
   Future<BaseResponse<AnimalClass>> getAnimalClasses({
     String? search,
     String? status,

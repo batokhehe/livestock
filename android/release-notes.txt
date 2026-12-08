@@ -33,3 +33,7 @@
 - Pembelian – Stabilitas Tab Peralatan
   - Memperbaiki kendala pada akun yang hanya memiliki akses **Peralatan** yang terkadang sempat tersangkut di tampilan **Akses Tidak Diizinkan** saat halaman Pembelian pertama kali dibuka.
 
+- Profil Hewan (Animal Profile) – Perbarui Data Hewan
+  - Menghubungkan halaman **Perbarui Data Hewan** ke API detail hewan agar seluruh form terisi otomatis sesuai data hewan yang dipilih (tidak lagi menggunakan data dummy).
+  - Menambahkan fungsi simpan perubahan ke server (**Umur**, **POEL**, **Grup Hewan**, **Status Hewan**, dan **Catatan**) serta pembaruan otomatis pada detail dan daftar hewan.
+

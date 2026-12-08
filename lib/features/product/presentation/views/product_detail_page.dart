@@ -57,9 +57,9 @@ class ProductDetailPage extends ConsumerWidget {
                   ),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: _UpdateButton(),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: _UpdateButton(productId: productId),
               ),
             ],
           );
@@ -353,7 +353,9 @@ class _CardWrapper extends StatelessWidget {
 }
 
 class _UpdateButton extends ConsumerWidget {
-  const _UpdateButton();
+  final String productId;
+
+  const _UpdateButton({required this.productId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -374,7 +376,7 @@ class _UpdateButton extends ConsumerWidget {
           ),
         ),
         onPressed: () {
-          context.push("/product-update");
+          context.push("/product-update/$productId");
         },
         child: const Text(
           "Perbarui Data",

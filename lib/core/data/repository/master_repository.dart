@@ -241,4 +241,11 @@ class MasterRepository {
       search: search,
     );
   }
+
+  Future<void> updateAnimalProfile(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    await api.updateAnimalProfile(id, payload);
+  }
 }

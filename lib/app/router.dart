@@ -168,8 +168,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(
-            path: "product-update",
-            builder: (_, __) => const UpdateProductPage(),
+            path: "product-update/:id",
+            builder: (_, state) => UpdateProductPage(
+              productId: state.pathParameters['id']!,
+            ),
           ),
           GoRoute(
             path: 'receiving',
