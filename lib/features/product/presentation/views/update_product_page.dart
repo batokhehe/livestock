@@ -28,6 +28,7 @@ class UpdateProductPage extends ConsumerStatefulWidget {
 }
 
 class _UpdateProductPageState extends ConsumerState<UpdateProductPage> {
+  final _animalCodeCtrl = TextEditingController();
   final _ageCtrl = TextEditingController();
   final _poelCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
@@ -39,6 +40,7 @@ class _UpdateProductPageState extends ConsumerState<UpdateProductPage> {
 
   @override
   void dispose() {
+    _animalCodeCtrl.dispose();
     _ageCtrl.dispose();
     _poelCtrl.dispose();
     _notesCtrl.dispose();
@@ -48,6 +50,7 @@ class _UpdateProductPageState extends ConsumerState<UpdateProductPage> {
   void _initFromAnimal(AnimalProfile data) {
     if (_initialized) return;
     _initialized = true;
+    _animalCodeCtrl.text = data.animalCode;
     _ageCtrl.text = data.age.toString();
     _poelCtrl.text = data.poel ?? '';
     _notesCtrl.text = data.notes ?? '';
@@ -146,6 +149,12 @@ class _UpdateProductPageState extends ConsumerState<UpdateProductPage> {
   }
 
   Future<void> _submit(AnimalProfile data) async {
+    final animalCode = _animalCodeCtrl.text.trim();
+    if (animalCode.isEmpty) {
+      SnackBarHelper.showWarning(context, 'Kode hewan tidak boleh kosong');
+      return;
+    }
+
     final parsedAge = int.tryParse(_ageCtrl.text.trim());
     if (parsedAge == null) {
       SnackBarHelper.showWarning(context, 'Umur harus berupa angka yang valid');
@@ -155,6 +164,7 @@ class _UpdateProductPageState extends ConsumerState<UpdateProductPage> {
     setState(() => _isSubmitting = true);
     try {
       final payload = <String, dynamic>{
+        'animal_code': animalCode,
         'age': parsedAge,
         'poel': _poelCtrl.text.trim(),
         'animal_group_id': _selectedAnimalGroup?.id ?? data.animalGroup?.id,
@@ -232,10 +242,8 @@ class _UpdateProductPageState extends ConsumerState<UpdateProductPage> {
                             children: [
                               TextFields(
                                 label: "Kode Hewan",
-                                initial: data.animalCode.isNotEmpty
-                                    ? data.animalCode
-                                    : '-',
-                                enabled: false,
+                                controller: _animalCodeCtrl,
+                                isMandatoryField: true,
                               ),
                               TextFields(
                                 label: "Nama Hewan",

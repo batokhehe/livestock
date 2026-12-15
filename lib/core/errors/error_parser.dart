@@ -14,12 +14,32 @@ class ErrorParser {
       final data = error.response?.data;
 
       if (data is Map) {
+        final validationMsg = _extractValidationError(data["errors"]);
+        if (validationMsg != null) {
+          return AppException(
+            message: validationMsg,
+            code: statusCode,
+          );
+        }
+
+        final detailError = data["error"]?.toString();
+        if (detailError != null && detailError.trim().isNotEmpty) {
+          final friendlyDetail = _matchFriendlyError(null, detailError);
+          if (friendlyDetail != null) {
+            return AppException(
+              message: friendlyDetail,
+              code: statusCode,
+            );
+          }
+        }
+
         final msg = data["message"] ?? data["Message"] ?? data["error"];
         if (msg != null &&
             msg.toString().trim().isNotEmpty &&
             msg.toString().trim().toLowerCase() != 'forbidden') {
+          final text = msg.toString();
           return AppException(
-            message: msg.toString(),
+            message: _friendlyValidationMessage(null, text),
             code: statusCode,
           );
         }
@@ -90,5 +110,54 @@ class ErrorParser {
       default:
         return "Server mengirim respons yang tidak valid.";
     }
+  }
+
+  static String? _extractValidationError(dynamic errors) {
+    if (errors is Map) {
+      for (final entry in errors.entries) {
+        final key = entry.key.toString();
+        final value = entry.value;
+        String? raw;
+        if (value is List && value.isNotEmpty) {
+          raw = value.first?.toString();
+        } else if (value != null) {
+          raw = value.toString();
+        }
+        if (raw != null && raw.trim().isNotEmpty) {
+          return _friendlyValidationMessage(key, raw.trim());
+        }
+      }
+    } else if (errors is List && errors.isNotEmpty) {
+      final raw = errors.first?.toString();
+      if (raw != null && raw.trim().isNotEmpty) {
+        return _friendlyValidationMessage(null, raw.trim());
+      }
+    }
+    return null;
+  }
+
+  static String? _matchFriendlyError(String? field, String message) {
+    final lowerMsg = message.toLowerCase();
+    final isAnimalCode =
+        (field?.toLowerCase() == 'animal_code') ||
+        lowerMsg.contains('animal_code') ||
+        lowerMsg.contains('animal code') ||
+        lowerMsg.contains('kode hewan');
+    final isDuplicate =
+        lowerMsg.contains('taken') ||
+        lowerMsg.contains('already') ||
+        lowerMsg.contains('duplicate') ||
+        lowerMsg.contains('sudah') ||
+        lowerMsg.contains('23505') ||
+        lowerMsg.contains('unique violation');
+
+    if (isAnimalCode && isDuplicate) {
+      return 'Kode hewan sudah digunakan, silakan gunakan kode lain.';
+    }
+    return null;
+  }
+
+  static String _friendlyValidationMessage(String? field, String message) {
+    return _matchFriendlyError(field, message) ?? message;
   }
 }

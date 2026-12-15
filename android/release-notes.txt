@@ -37,3 +37,7 @@
   - Menghubungkan halaman **Perbarui Data Hewan** ke API detail hewan agar seluruh form terisi otomatis sesuai data hewan yang dipilih (tidak lagi menggunakan data dummy).
   - Menambahkan fungsi simpan perubahan ke server (**Umur**, **POEL**, **Grup Hewan**, **Status Hewan**, dan **Catatan**) serta pembaruan otomatis pada detail dan daftar hewan.
 
+- Profil Hewan (Animal Profile) – Ubah Kode Hewan & Validasi Duplikat
+  - Mengaktifkan pengubahan kolom **Kode Hewan** (wajib diisi) pada halaman **Perbarui Data Hewan** dan mengirimkannya saat menyimpan perubahan ke server.
+  - Memperbaiki pesan error ketika **Kode Hewan** yang dimasukkan sudah digunakan agar menampilkan peringatan yang jelas (*"Kode hewan sudah digunakan, silakan gunakan kode lain."*) alih-alih pesan gagal generik.
+
