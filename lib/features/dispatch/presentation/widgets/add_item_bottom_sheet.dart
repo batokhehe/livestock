@@ -8,10 +8,20 @@ import 'package:livestock/core/widgets/search_bar_card.dart';
 import '../../../../core/theme/AppColors.dart';
 import '../../../../core/theme/AppImages.dart';
 import '../../../../core/theme/AppTypography.dart';
-import '../../../../core/widgets/product_header_card.dart';
 import '../../../../core/widgets/two_column_row_card.dart';
+import '../../data/model/sales_order_dispatch_item_model.dart';
 import '../../data/model/sales_order_dispatch_model.dart';
 import '../../dispatch_provider.dart';
+
+class _SoDispatchItemEntry {
+  final SalesOrderDispatch order;
+  final SalesOrderDispatchItem item;
+
+  const _SoDispatchItemEntry({required this.order, required this.item});
+
+  String get uniqueKey =>
+      '${order.id}_${item.salesOrderDetailId}_${item.animalProfileId}_${item.id}';
+}
 
 class AddItemBottomSheet extends ConsumerStatefulWidget {
   const AddItemBottomSheet({super.key});
@@ -22,6 +32,7 @@ class AddItemBottomSheet extends ConsumerStatefulWidget {
 
 class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
   late final TextEditingController searchCtrl;
+  String? _selectedKey;
 
   @override
   void initState() {
@@ -35,10 +46,36 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
     super.dispose();
   }
 
+  String _formatTitle(SalesOrderDispatchItem item) {
+    final code = item.animalProfileIdCode.trim().isNotEmpty
+        ? item.animalProfileIdCode.trim()
+        : item.itemCode.trim();
+    final name = item.itemName.trim().isNotEmpty
+        ? item.itemName.trim()
+        : item.animalProfileName.trim();
+
+    if (code.isNotEmpty && name.isNotEmpty) {
+      return '$code - $name';
+    }
+    if (code.isNotEmpty) return code;
+    if (name.isNotEmpty) return name;
+    return '-';
+  }
+
+  String _formatSubtitle(SalesOrderDispatch order) {
+    final orderId = order.orderId.trim();
+    final recipient = order.recipientName.trim();
+    if (orderId.isNotEmpty && recipient.isNotEmpty) {
+      return '$orderId • $recipient';
+    }
+    if (orderId.isNotEmpty) return orderId;
+    if (recipient.isNotEmpty) return recipient;
+    return '-';
+  }
+
   @override
   Widget build(BuildContext context) {
     final dataAsync = ref.watch(soListProvider);
-    final selectedItem = ref.watch(selectedSoProvider);
     final activeTab = ref.watch(dispatchSoTabProvider);
 
     return dataAsync.when(
@@ -52,10 +89,38 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
       ),
       data: (d) {
         final selectedItems = ref.watch(dispatchFormProvider).items ?? [];
-        final selectedIds = selectedItems.map((e) => e.orderId).toSet();
-        final list = d.where((item) {
-          return !selectedIds.contains(item.orderId) && item.items.isNotEmpty;
-        }).toList();
+        final selectedDetailIds = selectedItems
+            .where((e) => e.salesOrderDetailId > 0)
+            .map((e) => e.salesOrderDetailId)
+            .toSet();
+        final selectedAnimalIds = selectedItems
+            .where((e) => e.animalProfileId > 0)
+            .map((e) => e.animalProfileId)
+            .toSet();
+
+        final list = <_SoDispatchItemEntry>[];
+        for (final order in d) {
+          for (final item in order.items) {
+            final alreadyAdded =
+                (item.salesOrderDetailId > 0 &&
+                    selectedDetailIds.contains(item.salesOrderDetailId)) ||
+                (item.animalProfileId > 0 &&
+                    selectedAnimalIds.contains(item.animalProfileId));
+            if (!alreadyAdded) {
+              list.add(_SoDispatchItemEntry(order: order, item: item));
+            }
+          }
+        }
+
+        _SoDispatchItemEntry? selectedEntry;
+        if (_selectedKey != null) {
+          for (final entry in list) {
+            if (entry.uniqueKey == _selectedKey) {
+              selectedEntry = entry;
+              break;
+            }
+          }
+        }
 
         return Padding(
           padding: const EdgeInsets.all(16),
@@ -108,15 +173,21 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
                     : ListView.builder(
                         itemCount: list.length,
                         itemBuilder: (_, i) {
-                          final e = list[i];
-                          final isSelected = selectedItem?.id == e.id;
+                          final entry = list[i];
+                          final order = entry.order;
+                          final item = entry.item;
+                          final isSelected =
+                              selectedEntry?.uniqueKey == entry.uniqueKey;
+                          final isPaid = order.amountRemainder <= 0;
 
                           return GestureDetector(
                             onTap: () {
-                              ref.read(selectedSoProvider.notifier).state = e;
+                              setState(() {
+                                _selectedKey = entry.uniqueKey;
+                              });
                             },
                             child: Container(
-                              padding: EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(16),
                               margin: const EdgeInsets.only(bottom: 10),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
@@ -131,11 +202,58 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
                               ),
                               child: Column(
                                 children: [
-                                  ProductHeaderCard(
-                                    title: e.items.first.itemName,
-                                    subtitle: e.orderId,
-                                    image: AppImages.icProduct,
-                                    isActive: e.state == "active",
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryShade,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Center(
+                                          child: Image.asset(
+                                            AppImages.icProduct,
+                                            width: 24,
+                                            height: 24,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    _formatTitle(item),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: AppTypography
+                                                        .smallBoldBlack,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                _paymentStatusChip(isPaid),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              _formatSubtitle(order),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style:
+                                                  AppTypography.smallNormalGrey,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                   const SizedBox(height: 12),
                                   Divider(
@@ -144,9 +262,9 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
                                     color: AppColors.fieldBorder,
                                   ),
                                   TwoColumnRowCard(
-                                    leftValue: e.items.first.city,
+                                    leftValue: item.city,
                                     leftLabel: "Kota Tujuan",
-                                    rightValue: e.items.first.dlvDate,
+                                    rightValue: item.dlvDate,
                                     rightLabel: "Tanggal Kirim",
                                   ),
                                   Divider(
@@ -155,7 +273,7 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
                                     color: AppColors.fieldBorder,
                                   ),
                                   Padding(
-                                    padding: EdgeInsetsGeometry.fromLTRB(
+                                    padding: const EdgeInsets.fromLTRB(
                                       0,
                                       16,
                                       0,
@@ -170,7 +288,7 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
                                           style: AppTypography.smallNormalGrey,
                                         ),
                                         Text(
-                                          "Rp ${formatPrice(e.items.first.shippingCost as num)}",
+                                          "Rp ${formatPrice(item.shippingCost as num)}",
                                           style:
                                               AppTypography.mediumBoldPrimary,
                                         ),
@@ -192,26 +310,30 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: selectedItem != null
+                    backgroundColor: selectedEntry != null
                         ? AppColors.primary
                         : AppColors.greyBg,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  onPressed: selectedItem == null
+                  onPressed: selectedEntry == null
                       ? null
-                      : () => Navigator.pop(
-                          context,
-                          selectedItem.items.first.toDispatchRequest(
-                            recipientName: selectedItem.recipientName,
-                            recipientNumber: selectedItem.recipientNumber,
-                            orderId: selectedItem.orderId,
-                            orderRemainder: selectedItem.amountRemainder.toInt(),
-                            orderPaid: selectedItem.amountPaid.toInt(),
-                            orderTotal: selectedItem.amountTotal.toInt(),
-                          ),
-                        ),
+                      : () {
+                          final picked = selectedEntry!;
+                          Navigator.pop(
+                            context,
+                            picked.item.toDispatchRequest(
+                              recipientName: picked.order.recipientName,
+                              recipientNumber: picked.order.recipientNumber,
+                              orderId: picked.order.orderId,
+                              orderRemainder:
+                                  picked.order.amountRemainder.toInt(),
+                              orderPaid: picked.order.amountPaid.toInt(),
+                              orderTotal: picked.order.amountTotal.toInt(),
+                            ),
+                          );
+                        },
                   child: const Text(
                     "Simpan",
                     style: AppTypography.mediumBoldWhite,
@@ -222,6 +344,28 @@ class _AddItemBottomSheetState extends ConsumerState<AddItemBottomSheet> {
           ),
         );
       },
+    );
+  }
+
+  Widget _paymentStatusChip(bool isPaid) {
+    final Color color = isPaid ? AppColors.success : AppColors.primary;
+    final Color bgColor = isPaid
+        ? AppColors.bgColorShadeSuccessFull
+        : AppColors.bgColorShadeAwareness;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        isPaid ? 'Lunas' : 'Belum Lunas',
+        style: AppTypography.xSmallNormalPrimary.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 

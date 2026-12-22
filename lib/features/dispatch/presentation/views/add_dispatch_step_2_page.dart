@@ -144,7 +144,12 @@ class _AddDispatchStep2PageState extends ConsumerState<AddDispatchStep2Page> {
     );
   }
 
-  Widget _itemCard(DispatchItemRequest item) {
+  Widget _itemCard(DispatchItemRequest item, int index) {
+    final recipientSummary = _formatRecipientSummary(
+      item.recipientName,
+      item.recipientNumber,
+    );
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -187,17 +192,35 @@ class _AddDispatchStep2PageState extends ConsumerState<AddDispatchStep2Page> {
                       //   style: AppTypography.smallBoldBlack,
                       // ),
                       // Text(item.orderId, style: AppTypography.smallNormalGrey),
-                      Text(
-                        item.animalProfileCode,
-                        style: AppTypography.smallBoldBlack,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              item.animalProfileCode,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.smallBoldBlack,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _paymentStatusChip(item.amountRemainder <= 0),
+                        ],
                       ),
                       Text(
-                        item.recipientName,
+                        recipientSummary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.smallNormalGrey,
                       ),
                     ],
                   ),
                 ),
+                _iconAction(
+                  icon: Icons.edit,
+                  color: AppColors.primary,
+                  backColor: AppColors.primaryShade,
+                  onTap: () => _showEditRecipientSheet(item, index),
+                ),
+                const SizedBox(width: 8),
                 _iconAction(
                   icon: Icons.delete,
                   color: AppColors.danger,
@@ -224,89 +247,55 @@ class _AddDispatchStep2PageState extends ConsumerState<AddDispatchStep2Page> {
               horizontal: 16.0,
               vertical: 12.0,
             ),
-            child: Column(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Biaya Kirim",
-                      style: AppTypography.smallNormalGrey.copyWith(
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      "Rp ${formatPrice(item.shippingCost as num)}",
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.mediumBoldPrimary.copyWith(
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+                Text(
+                  "Biaya Kirim",
+                  style: AppTypography.smallNormalGrey.copyWith(fontSize: 12),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Jumlah Harus Dibayar",
-                      style: AppTypography.smallNormalGrey.copyWith(
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      "Rp ${formatPrice(item.amountTotal)}",
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.mediumBoldPrimary.copyWith(
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Total Sudah Dibayar",
-                      style: AppTypography.smallNormalGrey.copyWith(
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      "Rp ${formatPrice(item.amountPaid)}",
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.mediumBoldPrimary.copyWith(
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Sisa Harus Dibayar",
-                      style: AppTypography.smallNormalGrey.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                    Text(
-                      "Rp ${formatPrice(item.amountRemainder)}",
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.mediumBoldPrimary.copyWith(
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+                Text(
+                  "Rp ${formatPrice(item.shippingCost as num)}",
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.mediumBoldPrimary.copyWith(fontSize: 12),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  String _formatRecipientSummary(String name, String phone) {
+    final cleanName = name.trim();
+    final cleanPhone = phone.trim();
+    if (cleanName.isNotEmpty && cleanPhone.isNotEmpty) {
+      return '$cleanName • $cleanPhone';
+    }
+    if (cleanName.isNotEmpty) return cleanName;
+    if (cleanPhone.isNotEmpty) return cleanPhone;
+    return '-';
+  }
+
+  Widget _paymentStatusChip(bool isPaid) {
+    final Color color = isPaid ? AppColors.success : AppColors.primary;
+    final Color bgColor = isPaid
+        ? AppColors.bgColorShadeSuccessFull
+        : AppColors.bgColorShadeAwareness;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        isPaid ? 'Lunas' : 'Belum Lunas',
+        style: AppTypography.xSmallNormalPrimary.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -355,7 +344,7 @@ class _AddDispatchStep2PageState extends ConsumerState<AddDispatchStep2Page> {
               itemCount: items.length,
               shrinkWrap: true, // 🔥 WAJIB
               physics: const NeverScrollableScrollPhysics(), // 🔥 WAJIB
-              itemBuilder: (_, i) => _itemCard(items[i]),
+              itemBuilder: (_, i) => _itemCard(items[i], i),
             ),
         ],
       ),
@@ -373,6 +362,30 @@ class _AddDispatchStep2PageState extends ConsumerState<AddDispatchStep2Page> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         visualDensity: VisualDensity.compact,
+      ),
+    );
+  }
+
+  void _showEditRecipientSheet(DispatchItemRequest item, int index) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _EditRecipientBottomSheet(
+        initialName: item.recipientName,
+        initialPhone: item.recipientNumber,
+        initialAddress: item.deliveryAddress,
+        onSave: (name, phone, address) {
+          ref.read(dispatchFormProvider.notifier).updateItem(
+                index,
+                item.copyWith(
+                  recipientName: name,
+                  recipientNumber: phone,
+                  deliveryAddress: address,
+                ),
+              );
+          Navigator.pop(context);
+        },
       ),
     );
   }
@@ -552,6 +565,129 @@ class _DeleteConfirmBottomSheet extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EditRecipientBottomSheet extends StatefulWidget {
+  final String initialName;
+  final String initialPhone;
+  final String initialAddress;
+  final void Function(String name, String phone, String address) onSave;
+
+  const _EditRecipientBottomSheet({
+    required this.initialName,
+    required this.initialPhone,
+    required this.initialAddress,
+    required this.onSave,
+  });
+
+  @override
+  State<_EditRecipientBottomSheet> createState() =>
+      _EditRecipientBottomSheetState();
+}
+
+class _EditRecipientBottomSheetState extends State<_EditRecipientBottomSheet> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _phoneCtrl;
+  late final TextEditingController _addressCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.initialName);
+    _phoneCtrl = TextEditingController(text: widget.initialPhone);
+    _addressCtrl = TextEditingController(text: widget.initialAddress);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _addressCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        bottomInset + bottomPadding + 16,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  "Ubah Data Penerima",
+                  style: AppTypography.largeBoldBlack,
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TextFields(
+              label: "Nama Penerima",
+              hint: "Masukkan nama penerima",
+              controller: _nameCtrl,
+            ),
+            TextFields(
+              label: "Nomor Telepon",
+              hint: "Masukkan nomor telepon",
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            ),
+            TextFields(
+              label: "Alamat Pengiriman",
+              hint: "Masukkan alamat pengiriman",
+              controller: _addressCtrl,
+              maxLines: 3,
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  widget.onSave(
+                    _nameCtrl.text.trim(),
+                    _phoneCtrl.text.trim(),
+                    _addressCtrl.text.trim(),
+                  );
+                },
+                child: const Text(
+                  "Simpan",
+                  style: AppTypography.mediumBoldWhite,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -55,6 +55,41 @@ class DispatchItemRequest {
     required this.amountTotal,
   });
 
+  DispatchItemRequest copyWith({
+    String? recipientName,
+    String? recipientNumber,
+    String? deliveryAddress,
+  }) {
+    return DispatchItemRequest(
+      animalProfileId: animalProfileId,
+      animalProfileCode: animalProfileCode,
+      animalProfileName: animalProfileName,
+      qty: qty,
+      dlvDate: dlvDate,
+      deliveryAddress: deliveryAddress ?? this.deliveryAddress,
+      state: state,
+      stateId: stateId,
+      city: city,
+      cityId: cityId,
+      district: district,
+      districtId: districtId,
+      village: village,
+      villageId: villageId,
+      recipientName: recipientName ?? this.recipientName,
+      recipientNumber: recipientNumber ?? this.recipientNumber,
+      shippingCost: shippingCost,
+      orderId: orderId,
+      downPayment: downPayment,
+      additionalCost: additionalCost,
+      totalShippingCost: totalShippingCost,
+      salesOrderId: salesOrderId,
+      salesOrderDetailId: salesOrderDetailId,
+      amountRemainder: amountRemainder,
+      amountPaid: amountPaid,
+      amountTotal: amountTotal,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       "animal_profile_id": animalProfileId,

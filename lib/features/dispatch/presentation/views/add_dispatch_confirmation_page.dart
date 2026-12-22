@@ -159,6 +159,11 @@ class AddDispatchConfirmationPage extends ConsumerWidget {
   }
 
   Widget _itemCard(DispatchItemRequest item) {
+    final recipientSummary = _formatRecipientSummary(
+      item.recipientName,
+      item.recipientNumber,
+    );
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -201,12 +206,23 @@ class AddDispatchConfirmationPage extends ConsumerWidget {
                       //   style: AppTypography.smallBoldBlack,
                       // ),
                       // Text(item.orderId, style: AppTypography.smallNormalGrey),
-                      Text(
-                        item.animalProfileCode,
-                        style: AppTypography.smallBoldBlack,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              item.animalProfileCode,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.smallBoldBlack,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _paymentStatusChip(item.amountRemainder <= 0),
+                        ],
                       ),
                       Text(
-                        item.recipientName,
+                        recipientSummary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.smallNormalGrey,
                       ),
                     ],
@@ -247,6 +263,39 @@ class AddDispatchConfirmationPage extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  String _formatRecipientSummary(String name, String phone) {
+    final cleanName = name.trim();
+    final cleanPhone = phone.trim();
+    if (cleanName.isNotEmpty && cleanPhone.isNotEmpty) {
+      return '$cleanName • $cleanPhone';
+    }
+    if (cleanName.isNotEmpty) return cleanName;
+    if (cleanPhone.isNotEmpty) return cleanPhone;
+    return '-';
+  }
+
+  Widget _paymentStatusChip(bool isPaid) {
+    final Color color = isPaid ? AppColors.success : AppColors.primary;
+    final Color bgColor = isPaid
+        ? AppColors.bgColorShadeSuccessFull
+        : AppColors.bgColorShadeAwareness;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        isPaid ? 'Lunas' : 'Belum Lunas',
+        style: AppTypography.xSmallNormalPrimary.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

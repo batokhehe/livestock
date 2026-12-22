@@ -278,6 +278,21 @@ class DispatchFormNotifier extends StateNotifier<DispatchRequest> {
     state = state.copyWith(items: updated, shippingCostTotal: totalShipping);
   }
 
+  void updateItem(int index, DispatchItemRequest updatedItem) {
+    final currentItems = state.items ?? [];
+    if (index < 0 || index >= currentItems.length) return;
+
+    final updated = [...currentItems];
+    updated[index] = updatedItem;
+
+    final totalShipping = updated.fold<int>(
+      0,
+      (sum, e) => sum + e.shippingCost,
+    );
+
+    state = state.copyWith(items: updated, shippingCostTotal: totalShipping);
+  }
+
   void setStatus(String status) {
     state = state.copyWith(dispatchStatus: status);
   }
