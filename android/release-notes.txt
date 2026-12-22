@@ -41,3 +41,7 @@
   - Mengaktifkan pengubahan kolom **Kode Hewan** (wajib diisi) pada halaman **Perbarui Data Hewan** dan mengirimkannya saat menyimpan perubahan ke server.
   - Memperbaiki pesan error ketika **Kode Hewan** yang dimasukkan sudah digunakan agar menampilkan peringatan yang jelas (*"Kode hewan sudah digunakan, silakan gunakan kode lain."*) alih-alih pesan gagal generik.
 
+- Pengiriman (Dispatch) – Kustomisasi Detail & Pengecekan Stok
+  - Menambahkan kolom **Alamat Pengiriman** ke halaman Detail & Konfirmasi Pengiriman (Step 3) untuk menampilkan alamat tujuan pengiriman barang/pakan/obat.
+  - Memperbaiki sistem pengecekan stok Pakan & Obat pada halaman Tambah & Edit Pengiriman: item kini diperiksa berdasarkan **ID Unik Barang** (`item_id`) alih-alih nama item, sehingga tidak ada lagi false positive akibat perbedaan penulisan nama atau variasi satuan.
+
